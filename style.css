@@ -12,8 +12,13 @@ body {
     min-height: 100vh;
 }
 
-.hidden {
-    display: none !important;
+.page {
+    min-height: 100vh;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
 }
 
 /* ===== Логотип и заголовки ===== */
@@ -31,7 +36,7 @@ body {
 }
 
 /* ===== Страница входа ===== */
-.login-container {
+#loginForm {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -41,19 +46,9 @@ body {
     padding: 20px;
 }
 
-.form-box {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+#loginForm input {
     width: 100%;
     max-width: 340px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 164, 25, 0.25);
-    border-radius: 10px;
-    padding: 24px;
-}
-
-.input {
     background: #241a40;
     border: 1px solid #4a3a70;
     border-radius: 6px;
@@ -62,9 +57,10 @@ body {
     font-family: inherit;
     font-size: 15px;
     outline: none;
+    margin-bottom: 10px;
 }
 
-.input:focus {
+#loginForm input:focus {
     border-color: #ffa419;
 }
 
@@ -86,145 +82,134 @@ body {
     background: #ffb84d;
 }
 
-.btn:disabled {
-    background: #7a6a4a;
-    cursor: default;
+.btnGhost {
+    background: transparent;
+    color: #9d8fb5;
+    border: 1px solid #555;
 }
 
-.btn-small {
-    padding: 6px 12px;
-    font-size: 13px;
+.btnGhost:hover {
+    background: rgba(255, 255, 255, 0.06);
 }
 
-.btn-danger {
-    background: #d84a4a;
-    color: #fff;
+.authButtons {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
 }
 
-.btn-danger:hover {
-    background: #e86a6a;
-}
-
-/* ===== Сообщения об ошибках и успехе ===== */
+/* ===== Ошибки и сообщения ===== */
 .error {
-    color: #ff7a7a;
+    color: #ff6b6b;
+    min-height: 18px;
     margin-top: 14px;
-    min-height: 20px;
-}
-
-.success {
-    color: #7ae88a;
-    margin-top: 14px;
-    min-height: 20px;
 }
 
 /* ===== Страница клана ===== */
-.clan-container {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-.clan-header {
+#clanPage header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 20px;
+    padding: 12px 20px;
     background: #221840;
     border-bottom: 2px solid #ffa419;
 }
 
-.clan-header .logo {
+#clanPage header .logo {
     font-size: 22px;
     margin: 0;
 }
 
-.clan-main {
+#clanPage header nav {
+    display: flex;
+    gap: 8px;
+}
+
+.layout {
     flex: 1;
     display: flex;
-    overflow: hidden;
+    gap: 16px;
+    padding: 16px;
+    min-height: 0;
 }
 
 /* Панель участников */
-.members-panel {
-    width: 260px;
+#membersPanel {
+    width: 230px;
     flex-shrink: 0;
     background: #221840;
-    border-right: 1px solid #4a3a70;
-    padding: 16px;
+    border: 1px solid #4a3a70;
+    border-radius: 8px;
+    padding: 14px;
     overflow-y: auto;
+    max-height: calc(100vh - 100px);
 }
 
-.members-panel h2 {
-    font-size: 16px;
+#membersPanel h3 {
     color: #ffa419;
-    margin-bottom: 12px;
+    font-size: 15px;
     letter-spacing: 1px;
+    margin-bottom: 10px;
 }
 
-.online-count {
-    color: #7ae88a;
-    font-size: 13px;
+#membersList {
+    list-style: none;
 }
 
-.member-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    margin-bottom: 4px;
+#membersList li {
+    padding: 6px 8px;
     font-size: 14px;
+    border-radius: 6px;
 }
 
-.member-row.online {
-    background: rgba(122, 232, 138, 0.08);
-}
-
-.member-dot {
-    width: 10px;
-    height: 10px;
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: #5a4f75;
-    flex-shrink: 0;
+    margin-right: 6px;
 }
 
-.member-row.online .member-dot {
-    background: #7ae88a;
-    box-shadow: 0 0 6px #7ae88a;
+.dot.online {
+    background: #4caf50;
+    box-shadow: 0 0 6px #4caf50;
 }
 
-.member-role {
-    margin-left: auto;
-    font-size: 11px;
-    color: #9d8fb5;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+.dot.offline {
+    background: #666;
 }
 
-.member-you {
-    font-size: 11px;
+/* Роли в чате и списках */
+.role-leader {
     color: #ffa419;
+}
+
+.role-coleader {
+    color: #b388ff;
+}
+
+.role-member {
+    color: #e8e0f0;
 }
 
 /* Чат */
-.chat-section {
+#chatPanel {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    min-width: 0;
 }
 
-.messages {
+#chatBox {
     flex: 1;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 16px 20px 8px;
+    gap: 6px;
+    padding: 4px 2px 8px;
 }
 
-.message {
+.chatMsg {
     background: rgba(255, 255, 255, 0.05);
     border-radius: 8px;
     padding: 8px 12px;
@@ -232,141 +217,106 @@ body {
     word-wrap: break-word;
 }
 
-.msg-nick {
+.chatMsg b {
     margin-right: 4px;
 }
 
-.msg-nick.leader {
-    color: #ffa419;
-}
-
-.msg-nick.coleader {
-    color: #8b5cf6;
-}
-
-.msg-nick.member {
-    color: #e8e0f0;
-}
-
-.msg-text {
-    color: #d8d8e0;
-}
-
-.msg-time {
-    color: #8a7ba5;
-    font-size: 12px;
-}
-
-.chat-form {
+#chatInputRow {
     display: flex;
-    gap: 10px;
-    padding: 14px 20px;
-    background: #221840;
-    border-top: 1px solid #4a3a70;
+    gap: 8px;
+    padding-top: 8px;
 }
 
-.chat-form .input {
+#chatInput {
     flex: 1;
+    background: #241a40;
+    border: 1px solid #4a3a70;
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
 }
 
-/* ===== Админка ===== */
-.admin-container {
+#chatInput:focus {
+    border-color: #ffa419;
+}
+
+/* ===== Панель лидера ===== */
+#adminPanel {
     max-width: 640px;
-    margin: 0 auto;
-    padding: 40px 20px;
+    margin: 20px auto;
+    background: #221840;
+    border: 1px solid rgba(255, 164, 25, 0.35);
+    border-radius: 10px;
+    padding: 18px;
 }
 
-.info {
-    margin: 14px 0;
-    min-height: 20px;
-    color: #7ae88a;
-    font-size: 14px;
-}
-
-.info-error {
-    color: #ff7a7a;
-}
-
-.empty {
-    color: #9d8fb5;
-    padding: 16px 0;
-}
-
-.report-row {
+.adminHead {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 164, 25, 0.25);
-    border-radius: 8px;
-    margin-bottom: 10px;
 }
 
-.report-label {
-    flex: 1;
+.adminHead h2 {
+    color: #ffa419;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.adminTabs {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+}
+
+.adminSection {
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    border: 1px solid #4a3a70;
+    padding: 8px 10px;
+    text-align: left;
     font-size: 14px;
 }
 
-.report-buttons {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
+.table th {
+    color: #ffa419;
+    letter-spacing: 1px;
+}
+
+.table button {
+    background: #ffa419;
+    color: #1a1230;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-right: 6px;
+}
+
+.table button:hover {
+    background: #ffb84d;
 }
 
 /* ===== Мобильные ===== */
 @media (max-width: 700px) {
-    .clan-main {
+    .layout {
         flex-direction: column-reverse;
     }
-    .members-panel {
+    #membersPanel {
         width: 100%;
         max-height: 34vh;
-        border-right: none;
-        border-top: 1px solid #4a3a70;
-    }
-    .report-row {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    .report-buttons {
-        justify-content: flex-end;
     }
 }
-
-.admin-subtitle {
-    color: #ffa419;
-    font-size: 16px;
-    letter-spacing: 1px;
-    margin: 24px 0 10px;
-}
-.header-buttons {
-    display: flex;
-    gap: 8px;
-}
-
-.admin-tabs {
-    display: flex;
-    gap: 8px;
-    margin: 14px 0;
-    flex-wrap: wrap;
-}
-
-.error { color:#ff6b6b; min-height:18px; margin-top:8px; }
-.authButtons { display:flex; gap:8px; margin-top:8px; }
-.btnGhost { background:transparent; border:1px solid #555; }
-.dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
-.dot.online { background:#4caf50; }
-.dot.offline { background:#666; }
-.role-leader { color:#ffa726; }
-.role-coleader { color:#b388ff; }
-.chatMsg { padding:6px 10px; }
-.layout { display:flex; gap:16px; padding:16px; }
-#membersPanel { width:230px; }
-#chatPanel { flex:1; display:flex; flex-direction:column; }
-#chatBox { flex:1; overflow-y:auto; }
-#chatInputRow { display:flex; gap:8px; padding-top:8px; }
-#chatInput { flex:1; }
-.adminTabs { display:flex; gap:8px; margin:8px 0; }
-.adminSection { max-height:300px; overflow-y:auto; }
