@@ -22,7 +22,7 @@ const allowedNicks = [
 ];
 
 // ===== Админ-пароль (ЗАМЕНИ на свой!) =====
-const ADMIN_PASS = "admin";
+const ADMIN_PASS = "DRAGON-2024";
 
 // ===== Элементы =====
 const loginForm = document.getElementById('loginForm');
@@ -45,7 +45,6 @@ const chatInput = document.getElementById('chatInput');
 const passwordInput = document.getElementById('passwordInput');
 
 let currentNick = null;
-let reportsLoaded = false;
 
 // Хеш пароля (SHA-256)
 async function hashPassword(p) {
@@ -215,7 +214,17 @@ function loadReports() {
                 adminInfo.className = 'success';
             });
 
+            const ignoreBtn = document.createElement('button');
+            ignoreBtn.className = 'btn btn-small';
+            ignoreBtn.textContent = 'Игнорировать';
+            ignoreBtn.addEventListener('click', async () => {
+                await reportsRef.child(key).update({ status: 'ignored' }); // репорт закрыт без сброса
+                adminInfo.textContent = 'Репорт по ' + r.nick + ' закрыт. Аккаунт не тронут.';
+                adminInfo.className = 'success';
+            });
+
             row.appendChild(label);
+            row.appendChild(ignoreBtn);
             row.appendChild(resetBtn);
             adminReports.appendChild(row);
         });
