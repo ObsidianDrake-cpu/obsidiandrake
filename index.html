@@ -14,11 +14,11 @@
 
     <!-- ===== Страница входа ===== -->
     <div id="loginForm" class="login-container">
-        <h1>Obsidian Drake</h1>
+        <h1 class="logo">Obsidian Drake</h1>
         <p class="subtitle">Вход в клан</p>
 
         <div class="form-box">
-            <input type="text" id="nickname" class="input" placeholder="Ник" maxlength="20">
+            <input type="text" id="nickname" class="input" placeholder="Ник" maxlength="20" autocomplete="off">
             <input type="password" id="passwordInput" class="input" placeholder="Пароль" maxlength="30">
             <button id="submitBtn" class="btn">Вступить</button>
             <button id="forgotBtn" class="btn btn-small hidden">Забыл пароль? Отправить репорт админу</button>
@@ -31,11 +31,13 @@
     <!-- ===== Страница клана ===== -->
     <div id="clanPage" class="clan-container hidden">
         <header class="clan-header">
-            <h1>Obsidian Drake</h1>
+            <h1 class="logo">Obsidian Drake</h1>
             <button id="backBtn" class="btn btn-small">Назад к входу</button>
         </header>
 
-        <div id="messages" class="messages"></div>
+        <main class="messages-wrap">
+            <div id="messages" class="messages"></div>
+        </main>
 
         <form id="chatForm" class="chat-form">
             <input type="text" id="chatInput" class="input" placeholder="Сообщение..." maxlength="300" autocomplete="off">
@@ -44,8 +46,8 @@
     </div>
 
     <!-- ===== Админка (открывается по адресу сайт/#admin) ===== -->
-    <div id="adminPage" class="login-container hidden">
-        <h1>Админ-панель</h1>
+    <div id="adminPage" class="admin-container hidden">
+        <h1 class="logo">Админ-панель</h1>
 
         <!-- Экран входа админа -->
         <div id="adminLogin" class="form-box">
@@ -55,7 +57,7 @@
 
         <!-- Панель с репортами -->
         <div id="adminPanel" class="hidden">
-            <p id="adminInfo" class="success"></p>
+            <p id="adminInfo" class="info"></p>
             <div id="adminReports"></div>
         </div>
     </div>
