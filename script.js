@@ -32,7 +32,7 @@ let approvedNicks = [];
 let removedNicks = [];
 
 function allNicks() {
-    return allowedNicks.concat(approvedNicks).filter(n => !removedNicks.includes(n));
+    return [...new Set(allowedNicks.concat(approvedNicks))].filter(n => !removedNicks.includes(n));
 }
 
 // ===== Роли =====
@@ -502,7 +502,9 @@ function loadRequests() {
             acceptBtn.className = 'btn btn-small';
             acceptBtn.textContent = 'Принять';
             acceptBtn.addEventListener('click', async () => {
-                await approvedRef.child(r.nick).set(true);
+                if (!allowedNicks.includes(r.nick)) {
+                    await approvedRef.child(r.nick).set(true);
+                    }
                 await removedRef.child(r.nick).remove(); // если ник раньше удаляли — снимаем пометку
                 await requestsRef.child(key).remove();
                 adminInfo.textContent = 'Ник ' + r.nick + ' добавлен. Теперь он может зарегистрироваться.';
