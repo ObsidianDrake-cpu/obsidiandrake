@@ -22,7 +22,7 @@ const allowedNicks = [
 ];
 
 // ===== Админ-пароль (ЗАМЕНИ на свой!) =====
-const ADMIN_PASS = "DRAGON-2024";
+const ADMIN_PASS = "admin";
 
 // ===== Элементы =====
 const loginForm = document.getElementById('loginForm');
