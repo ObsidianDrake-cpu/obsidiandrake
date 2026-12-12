@@ -18,6 +18,7 @@ const onlineRef = db.ref('online');
 const requestsRef = db.ref('requests');
 const approvedRef = db.ref('approved');
 const rolesRef = db.ref('roles');
+const removedRef = db.ref('removed');
 
 // ===== Вайтлист (постоянные участники) =====
 const allowedNicks = [
@@ -25,11 +26,13 @@ const allowedNicks = [
     "MANICMIDAS", "KOT", "MHAXIE"
 ];
 
-// Одобренные через заявки (подгружаются из базы)
+// Одобренные через заявки (из базы)
 let approvedNicks = [];
+// Удалённые лидером (из базы)
+let removedNicks = [];
 
 function allNicks() {
-    return allowedNicks.concat(approvedNicks);
+    return allowedNicks.concat(approvedNicks).filter(n => !removedNicks.includes(n));
 }
 
 // ===== Роли =====
@@ -179,6 +182,13 @@ onlineRef.on('value', (snap) => {
 approvedRef.on('value', (snap) => {
     approvedNicks = snap.val() ? Object.keys(snap.val()) : [];
     renderMembers();
+    renderRoles();
+});
+
+removedRef.on('value', (snap) => {
+    removedNicks = snap.val() ? Object.keys(snap.val()) : [];
+    renderMembers();
+    renderRoles();
 });
 
 rolesRef.on('value', (snap) => {
@@ -276,6 +286,14 @@ submitBtn.addEventListener('click', async () => {
     }
     if (pass.length < 4) {
         errorMsg.textContent = 'Пароль — минимум 4 символа.';
+        return;
+    }
+
+    // Ник удалён из клана — предлагаем отправить заявку
+    if (removedNicks.includes(nick)) {
+        errorMsg.textContent = 'Этот ник удалён из клана. Можешь отправить запрос на повторное вступление.';
+        requestBtn.classList.remove('hidden');
+        passwordInput.value = '';
         return;
     }
 
@@ -485,6 +503,7 @@ function loadRequests() {
             acceptBtn.textContent = 'Принять';
             acceptBtn.addEventListener('click', async () => {
                 await approvedRef.child(r.nick).set(true);
+                await removedRef.child(r.nick).remove(); // если ник раньше удаляли — снимаем пометку
                 await requestsRef.child(key).remove();
                 adminInfo.textContent = 'Ник ' + r.nick + ' добавлен. Теперь он может зарегистрироваться.';
                 adminInfo.className = 'info';
@@ -566,11 +585,12 @@ function renderRoles() {
             deleteBtn.className = 'btn btn-small btn-danger';
             deleteBtn.textContent = 'Удалить аккаунт';
             deleteBtn.addEventListener('click', async () => {
-                const confirmDel = confirm('Удалить аккаунт ' + nick + '? Он потеряет пароль и сможет зарегистрироваться заново.');
+                const confirmDel = confirm('Удалить аккаунт ' + nick + '? Он потеряет пароль и сможет вернуться только через заявку.');
                 if (!confirmDel) return;
                 await usersRef.child(nick).remove();      // пароль стёрт
                 await rolesRef.child(nick).remove();      // роль сброшена
                 await onlineRef.child(nick).remove();     // убираем из онлайна
+                await removedRef.child(nick).set(true);   // ник удалён из клана
                 if (isApproved) {
                     await approvedRef.child(nick).remove(); // ник добавлен через заявку — убираем из списка
                 }
@@ -585,7 +605,6 @@ function renderRoles() {
         adminRoles.appendChild(row);
     });
 }
-
 
 // ===== Чат =====
 chatForm.addEventListener('submit', (e) => {
