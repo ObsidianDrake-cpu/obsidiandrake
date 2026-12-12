@@ -519,13 +519,13 @@ function renderRoles() {
 
     allNicks().forEach(nick => {
         const role = getRole(nick);
+        const isApproved = approvedNicks.includes(nick);
 
         const row = document.createElement('div');
         row.className = 'report-row';
 
         const label = document.createElement('span');
         label.className = 'report-label';
-        label.innerHTML = '';
         const nameSpan = document.createElement('b');
         nameSpan.className = 'msg-nick ' + getNickClass(nick);
         nameSpan.textContent = nick;
@@ -541,7 +541,7 @@ function renderRoles() {
             if (role === 'member') {
                 const promoteBtn = document.createElement('button');
                 promoteBtn.className = 'btn btn-small';
-                promoteBtn.textContent = 'Повысить до со-лидера';
+                promoteBtn.textContent = 'Повысить';
                 promoteBtn.addEventListener('click', async () => {
                     await rolesRef.child(nick).set('coleader');
                     adminInfo.textContent = nick + ' теперь со-лидер.';
@@ -552,8 +552,8 @@ function renderRoles() {
 
             if (role === 'coleader') {
                 const demoteBtn = document.createElement('button');
-                demoteBtn.className = 'btn btn-small btn-danger';
-                demoteBtn.textContent = 'Понизить до участника';
+                demoteBtn.className = 'btn btn-small';
+                demoteBtn.textContent = 'Понизить';
                 demoteBtn.addEventListener('click', async () => {
                     await rolesRef.child(nick).set('member');
                     adminInfo.textContent = nick + ' теперь участник.';
@@ -561,6 +561,23 @@ function renderRoles() {
                 });
                 buttons.appendChild(demoteBtn);
             }
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn btn-small btn-danger';
+            deleteBtn.textContent = 'Удалить аккаунт';
+            deleteBtn.addEventListener('click', async () => {
+                const confirmDel = confirm('Удалить аккаунт ' + nick + '? Он потеряет пароль и сможет зарегистрироваться заново.');
+                if (!confirmDel) return;
+                await usersRef.child(nick).remove();      // пароль стёрт
+                await rolesRef.child(nick).remove();      // роль сброшена
+                await onlineRef.child(nick).remove();     // убираем из онлайна
+                if (isApproved) {
+                    await approvedRef.child(nick).remove(); // ник добавлен через заявку — убираем из списка
+                }
+                adminInfo.textContent = 'Аккаунт ' + nick + ' удалён.';
+                adminInfo.className = 'info';
+            });
+            buttons.appendChild(deleteBtn);
         }
 
         row.appendChild(label);
@@ -568,6 +585,7 @@ function renderRoles() {
         adminRoles.appendChild(row);
     });
 }
+
 
 // ===== Чат =====
 chatForm.addEventListener('submit', (e) => {
