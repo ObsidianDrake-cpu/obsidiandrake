@@ -22,7 +22,7 @@ const allowedNicks = [
 ];
 
 // ===== Админ-пароль (ЗАМЕНИ на свой!) =====
-const ADMIN_PASS = "admin";
+const ADMIN_PASS = "DRAGON-2024";
 
 // ===== Элементы =====
 const loginForm = document.getElementById('loginForm');
@@ -57,28 +57,32 @@ async function hashPassword(p) {
     return 'fb' + (h + 2147483647).toString(16);
 }
 
+// Показать только одну из трёх страниц
+function showPage(page) {
+    loginForm.classList.toggle('hidden', page !== 'login');
+    clanPage.classList.toggle('hidden', page !== 'clan');
+    adminPage.classList.toggle('hidden', page !== 'admin');
+}
+
 function showClanPage() {
-    loginForm.classList.add('hidden');
-    clanPage.classList.remove('hidden');
-    clanPage.classList.add('flex');
+    showPage('clan');
+    successMsg.textContent = 'Ты в клане.';
+    errorMsg.textContent = '';
 }
 
 function logout() {
     localStorage.removeItem('drakeNick');
     currentNick = null;
-    clanPage.classList.add('hidden');
-    clanPage.classList.remove('flex');
-    loginForm.classList.remove('hidden');
     passwordInput.value = '';
     forgotBtn.classList.add('hidden');
     successMsg.textContent = '';
     errorMsg.textContent = '';
+    showPage('login');
 }
 
 function enterClan(nick) {
     currentNick = nick;
     localStorage.setItem('drakeNick', nick);
-    successMsg.textContent = 'Ты в клане.';
     showClanPage();
 }
 
@@ -159,15 +163,14 @@ backBtn.addEventListener('click', logout);
 
 // ===== Автовход =====
 const savedNick = localStorage.getItem('drakeNick');
-if (savedNick && allowedNicks.includes(savedNick)) {
+if (savedNick && allowedNicks.includes(savedNick) && location.hash !== '#admin') {
     currentNick = savedNick;
     showClanPage();
 }
 
 // ===== Админка: открывается только по адресу сайт/#admin =====
 if (location.hash === '#admin') {
-    loginForm.classList.add('hidden');
-    adminPage.classList.remove('hidden');
+    showPage('admin');
 }
 
 adminLoginBtn.addEventListener('click', () => {
@@ -177,7 +180,7 @@ adminLoginBtn.addEventListener('click', () => {
         loadReports();
     } else {
         adminInfo.textContent = 'Неверный админ-пароль.';
-        adminInfo.className = 'error';
+        adminInfo.className = 'info info-error';
     }
 });
 
@@ -189,7 +192,7 @@ function loadReports() {
         let hasNew = false;
 
         if (!reports) {
-            adminReports.innerHTML = '<p>Репортов пока нет.</p>';
+            adminReports.innerHTML = '<p class="empty">Репортов пока нет.</p>';
             return;
         }
 
@@ -202,17 +205,11 @@ function loadReports() {
             row.className = 'report-row';
 
             const label = document.createElement('span');
+            label.className = 'report-label';
             label.textContent = r.nick + ' — ' + (r.time || '');
 
-            const resetBtn = document.createElement('button');
-            resetBtn.className = 'btn btn-small';
-            resetBtn.textContent = 'Сбросить аккаунт';
-            resetBtn.addEventListener('click', async () => {
-                await usersRef.child(r.nick).remove();       // аккаунт удалён
-                await reportsRef.child(key).remove();        // репорт закрыт
-                adminInfo.textContent = 'Аккаунт ' + r.nick + ' сброшен. Он может зарегистрироваться заново.';
-                adminInfo.className = 'success';
-            });
+            const buttons = document.createElement('div');
+            buttons.className = 'report-buttons';
 
             const ignoreBtn = document.createElement('button');
             ignoreBtn.className = 'btn btn-small';
@@ -220,17 +217,28 @@ function loadReports() {
             ignoreBtn.addEventListener('click', async () => {
                 await reportsRef.child(key).update({ status: 'ignored' }); // репорт закрыт без сброса
                 adminInfo.textContent = 'Репорт по ' + r.nick + ' закрыт. Аккаунт не тронут.';
-                adminInfo.className = 'success';
+                adminInfo.className = 'info';
             });
 
+            const resetBtn = document.createElement('button');
+            resetBtn.className = 'btn btn-small btn-danger';
+            resetBtn.textContent = 'Сбросить аккаунт';
+            resetBtn.addEventListener('click', async () => {
+                await usersRef.child(r.nick).remove();       // аккаунт удалён
+                await reportsRef.child(key).remove();        // репорт закрыт
+                adminInfo.textContent = 'Аккаунт ' + r.nick + ' сброшен. Он может зарегистрироваться заново.';
+                adminInfo.className = 'info';
+            });
+
+            buttons.appendChild(ignoreBtn);
+            buttons.appendChild(resetBtn);
             row.appendChild(label);
-            row.appendChild(ignoreBtn);
-            row.appendChild(resetBtn);
+            row.appendChild(buttons);
             adminReports.appendChild(row);
         });
 
         if (!hasNew) {
-            adminReports.innerHTML = '<p>Новых репортов нет.</p>';
+            adminReports.innerHTML = '<p class="empty">Новых репортов нет.</p>';
         }
     });
 }
@@ -249,10 +257,13 @@ chatRef.limitToLast(200).on('child_added', (snap) => {
     const div = document.createElement('div');
     div.className = 'message';
     const nickSpan = document.createElement('b');
-    nickSpan.textContent = m.nick + ': ';
+    nickSpan.className = 'msg-nick';
+    nickSpan.textContent = m.nick;
     const textSpan = document.createElement('span');
+    textSpan.className = 'msg-text';
     textSpan.textContent = m.text;
     const timeSpan = document.createElement('span');
+    timeSpan.className = 'msg-time';
     timeSpan.textContent = ' (' + (m.time || '') + ')';
     div.appendChild(nickSpan);
     div.appendChild(textSpan);
