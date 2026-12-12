@@ -341,4 +341,14 @@ body {
     letter-spacing: 1px;
     margin: 24px 0 10px;
 }
+.header-buttons {
+    display: flex;
+    gap: 8px;
+}
 
+.admin-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0;
+    flex-wrap: wrap;
+}
