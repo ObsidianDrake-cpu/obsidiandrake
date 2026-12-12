@@ -13,6 +13,7 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const chatRef = db.ref('chat');
 const usersRef = db.ref('users');
+const reportsRef = db.ref('reports');
 
 // ===== Вайтлист =====
 const allowedNicks = [
@@ -20,27 +21,38 @@ const allowedNicks = [
     "MANICMIDAS", "KOT", "MHAXIE"
 ];
 
+// ===== Админ-пароль (ЗАМЕНИ на свой!) =====
+const ADMIN_PASS = "admin";
+
 // ===== Элементы =====
 const loginForm = document.getElementById('loginForm');
 const clanPage = document.getElementById('clanPage');
+const adminPage = document.getElementById('adminPage');
+const adminLogin = document.getElementById('adminLogin');
+const adminPanel = document.getElementById('adminPanel');
+const adminPass = document.getElementById('adminPass');
+const adminLoginBtn = document.getElementById('adminLoginBtn');
+const adminReports = document.getElementById('adminReports');
+const adminInfo = document.getElementById('adminInfo');
 const errorMsg = document.getElementById('errorMsg');
 const successMsg = document.getElementById('successMsg');
 const submitBtn = document.getElementById('submitBtn');
 const backBtn = document.getElementById('backBtn');
+const forgotBtn = document.getElementById('forgotBtn');
 const messages = document.getElementById('messages');
 const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const passwordInput = document.getElementById('passwordInput');
 
 let currentNick = null;
+let reportsLoaded = false;
 
-// Хеш пароля (SHA-256). В базе лежит только хеш, не сам пароль.
+// Хеш пароля (SHA-256)
 async function hashPassword(p) {
     if (window.crypto && crypto.subtle) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-    // запасной вариант, если crypto.subtle недоступен
     let h = 0;
     for (let i = 0; i < p.length; i++) { h = (h * 31 + p.charCodeAt(i)) | 0; }
     return 'fb' + (h + 2147483647).toString(16);
@@ -59,11 +71,11 @@ function logout() {
     clanPage.classList.remove('flex');
     loginForm.classList.remove('hidden');
     passwordInput.value = '';
+    forgotBtn.classList.add('hidden');
     successMsg.textContent = '';
     errorMsg.textContent = '';
 }
 
-// Вход: запоминаем ник в этом браузере
 function enterClan(nick) {
     currentNick = nick;
     localStorage.setItem('drakeNick', nick);
@@ -92,26 +104,26 @@ submitBtn.addEventListener('click', async () => {
 
     submitBtn.disabled = true;
     errorMsg.textContent = '';
+    forgotBtn.classList.add('hidden');
 
     try {
         const h = await hashPassword(pass);
         const snap = await usersRef.child(nick).once('value');
 
         if (snap.exists()) {
-            // Аккаунт уже существует — проверяем пароль
             if (snap.val().passHash !== h) {
                 errorMsg.textContent = 'Неверный пароль.';
                 passwordInput.value = '';
+                forgotBtn.classList.remove('hidden'); // показать кнопку репорта
                 return;
             }
             enterClan(nick);
         } else {
-            // Регистрация: закрепляем ник за этим паролем
             const result = await usersRef.child(nick).transaction(cur => {
                 if (cur === null) {
                     return { passHash: h, created: Date.now() };
                 }
-                return; // кто-то успел раньше
+                return;
             });
             if (result.committed) {
                 enterClan(nick);
@@ -126,15 +138,92 @@ submitBtn.addEventListener('click', async () => {
     }
 });
 
+// ===== Кнопка «Забыл пароль» — отправка репорта =====
+forgotBtn.addEventListener('click', async () => {
+    const nick = document.getElementById('nickname').value.trim().toUpperCase();
+    if (!allowedNicks.includes(nick)) {
+        errorMsg.textContent = 'Такого ника нет в списке.';
+        return;
+    }
+    try {
+        await reportsRef.push({ nick: nick, time: new Date().toLocaleString(), status: 'new' });
+        errorMsg.textContent = '';
+        successMsg.textContent = 'Репорт отправлен. Жди сброса от админа.';
+        forgotBtn.classList.add('hidden');
+    } catch (e) {
+        errorMsg.textContent = 'Не удалось отправить репорт. Попробуй позже.';
+    }
+});
+
 // ===== Кнопка «Назад к входу» =====
 backBtn.addEventListener('click', logout);
 
 // ===== Автовход =====
-// В этом браузере уже входили — пароль не спрашиваем.
 const savedNick = localStorage.getItem('drakeNick');
-if (savedNick && allowedNicks.includes(savedNick) && usersRef) {
+if (savedNick && allowedNicks.includes(savedNick)) {
     currentNick = savedNick;
     showClanPage();
+}
+
+// ===== Админка: открывается только по адресу сайт/#admin =====
+if (location.hash === '#admin') {
+    loginForm.classList.add('hidden');
+    adminPage.classList.remove('hidden');
+}
+
+adminLoginBtn.addEventListener('click', () => {
+    if (adminPass.value === ADMIN_PASS) {
+        adminLogin.classList.add('hidden');
+        adminPanel.classList.remove('hidden');
+        loadReports();
+    } else {
+        adminInfo.textContent = 'Неверный админ-пароль.';
+        adminInfo.className = 'error';
+    }
+});
+
+// Загрузка и показ репортов
+function loadReports() {
+    reportsRef.on('value', (snap) => {
+        adminReports.innerHTML = '';
+        const reports = snap.val();
+        let hasNew = false;
+
+        if (!reports) {
+            adminReports.innerHTML = '<p>Репортов пока нет.</p>';
+            return;
+        }
+
+        Object.keys(reports).forEach(key => {
+            const r = reports[key];
+            if (r.status !== 'new') return;
+            hasNew = true;
+
+            const row = document.createElement('div');
+            row.className = 'report-row';
+
+            const label = document.createElement('span');
+            label.textContent = r.nick + ' — ' + (r.time || '');
+
+            const resetBtn = document.createElement('button');
+            resetBtn.className = 'btn btn-small';
+            resetBtn.textContent = 'Сбросить аккаунт';
+            resetBtn.addEventListener('click', async () => {
+                await usersRef.child(r.nick).remove();       // аккаунт удалён
+                await reportsRef.child(key).remove();        // репорт закрыт
+                adminInfo.textContent = 'Аккаунт ' + r.nick + ' сброшен. Он может зарегистрироваться заново.';
+                adminInfo.className = 'success';
+            });
+
+            row.appendChild(label);
+            row.appendChild(resetBtn);
+            adminReports.appendChild(row);
+        });
+
+        if (!hasNew) {
+            adminReports.innerHTML = '<p>Новых репортов нет.</p>';
+        }
+    });
 }
 
 // ===== Чат =====
