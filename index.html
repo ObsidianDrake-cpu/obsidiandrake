@@ -21,6 +21,7 @@
             <input type="text" id="nickname" class="input" placeholder="Ник" maxlength="20" autocomplete="off">
             <input type="password" id="passwordInput" class="input" placeholder="Пароль" maxlength="30">
             <button id="submitBtn" class="btn">Вступить</button>
+            <button id="requestBtn" class="btn btn-small hidden">Отправить запрос на вступление</button>
             <button id="forgotBtn" class="btn btn-small hidden">Забыл пароль? Отправить репорт админу</button>
         </div>
 
@@ -63,9 +64,14 @@
             <button id="adminLoginBtn" class="btn">Войти</button>
         </div>
 
-        <!-- Панель с репортами -->
+        <!-- Панель -->
         <div id="adminPanel" class="hidden">
             <p id="adminInfo" class="info"></p>
+
+            <h2 class="admin-subtitle">Заявки на вступление</h2>
+            <div id="adminRequests"></div>
+
+            <h2 class="admin-subtitle">Репорты (сброс пароля)</h2>
             <div id="adminReports"></div>
         </div>
     </div>
