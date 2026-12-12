@@ -15,12 +15,21 @@ const chatRef = db.ref('chat');
 const usersRef = db.ref('users');
 const reportsRef = db.ref('reports');
 const onlineRef = db.ref('online');
+const requestsRef = db.ref('requests');
+const approvedRef = db.ref('approved');
 
-// ===== Вайтлист =====
+// ===== Вайтлист (постоянные участники) =====
 const allowedNicks = [
     "NK_BLACKANGEL", "KAVAAPARAT_GPOALT", "MER3OST", "SAINE",
     "MANICMIDAS", "KOT", "MHAXIE"
 ];
+
+// Одобренные через заявки (подгружаются из базы)
+let approvedNicks = [];
+
+function allNicks() {
+    return allowedNicks.concat(approvedNicks);
+}
 
 // ===== Роли =====
 const LEADER_NICK = "NK_BLACKANGEL";
@@ -50,11 +59,13 @@ const adminPanel = document.getElementById('adminPanel');
 const adminPass = document.getElementById('adminPass');
 const adminLoginBtn = document.getElementById('adminLoginBtn');
 const adminReports = document.getElementById('adminReports');
+const adminRequests = document.getElementById('adminRequests');
 const adminInfo = document.getElementById('adminInfo');
 const errorMsg = document.getElementById('errorMsg');
 const successMsg = document.getElementById('successMsg');
 const submitBtn = document.getElementById('submitBtn');
 const backBtn = document.getElementById('backBtn');
+const requestBtn = document.getElementById('requestBtn');
 const forgotBtn = document.getElementById('forgotBtn');
 const messages = document.getElementById('messages');
 const chatForm = document.getElementById('chatForm');
@@ -65,6 +76,7 @@ const onlineCount = document.getElementById('onlineCount');
 
 let currentNick = null;
 let currentOnlineRef = null;
+let lastOnlineData = {};
 
 // Хеш пароля (SHA-256)
 async function hashPassword(p) {
@@ -96,12 +108,12 @@ function goOnline(nick) {
 }
 
 // ===== Список участников =====
-function renderMembers(online) {
+function renderMembers() {
     membersList.innerHTML = '';
     let onlineTotal = 0;
 
-    allowedNicks.forEach(nick => {
-        const isOnline = !!(online && online[nick]);
+    allNicks().forEach(nick => {
+        const isOnline = !!(lastOnlineData && lastOnlineData[nick]);
         if (isOnline) onlineTotal++;
 
         const row = document.createElement('div');
@@ -132,11 +144,17 @@ function renderMembers(online) {
         membersList.appendChild(row);
     });
 
-    onlineCount.textContent = onlineTotal + '/' + allowedNicks.length;
+    onlineCount.textContent = onlineTotal + '/' + allNicks().length;
 }
 
 onlineRef.on('value', (snap) => {
-    renderMembers(snap.val());
+    lastOnlineData = snap.val() || {};
+    renderMembers();
+});
+
+approvedRef.on('value', (snap) => {
+    approvedNicks = snap.val() ? Object.keys(snap.val()) : [];
+    renderMembers();
 });
 
 // ===== Навигация =====
@@ -153,6 +171,7 @@ function logout() {
     localStorage.removeItem('drakeNick');
     currentNick = null;
     passwordInput.value = '';
+    requestBtn.classList.add('hidden');
     forgotBtn.classList.add('hidden');
     successMsg.textContent = '';
     errorMsg.textContent = '';
@@ -175,19 +194,26 @@ submitBtn.addEventListener('click', async () => {
         errorMsg.textContent = 'Введи ник.';
         return;
     }
-    if (!allowedNicks.includes(nick)) {
-        errorMsg.textContent = 'Этого ника нет в списке. Доступ запрещён.';
-        document.getElementById('nickname').value = '';
-        return;
-    }
     if (pass.length < 4) {
         errorMsg.textContent = 'Пароль — минимум 4 символа.';
         return;
     }
 
+    // Ник не в вайтлисте и не одобрен — предлагаем отправить заявку
+    if (!allowedNicks.includes(nick)) {
+        const okSnap = await approvedRef.child(nick).once('value');
+        if (!okSnap.exists()) {
+            errorMsg.textContent = 'Такого ника нет в клане. Можешь отправить запрос на вступление.';
+            requestBtn.classList.remove('hidden');
+            passwordInput.value = '';
+            return;
+        }
+    }
+
     submitBtn.disabled = true;
     errorMsg.textContent = '';
     forgotBtn.classList.add('hidden');
+    requestBtn.classList.add('hidden');
 
     try {
         const h = await hashPassword(pass);
@@ -221,13 +247,36 @@ submitBtn.addEventListener('click', async () => {
     }
 });
 
+// ===== Кнопка «Отправить запрос на вступление» =====
+requestBtn.addEventListener('click', async () => {
+    const nick = document.getElementById('nickname').value.trim().toUpperCase();
+    if (!nick) {
+        errorMsg.textContent = 'Введи ник.';
+        return;
+    }
+    try {
+        // не дублируем заявку
+        const snap = await requestsRef.once('value');
+        const reqs = snap.val() || {};
+        const already = Object.values(reqs).some(r => r.nick === nick && r.status === 'new');
+        if (already) {
+            errorMsg.textContent = 'Запрос на этот ник уже отправлен. Жди решения админа.';
+            requestBtn.classList.add('hidden');
+            return;
+        }
+
+        await requestsRef.push({ nick: nick, time: new Date().toLocaleString(), status: 'new' });
+        errorMsg.textContent = '';
+        successMsg.textContent = 'Запрос отправлен. Админ рассмотрит его и добавит ник.';
+        requestBtn.classList.add('hidden');
+    } catch (e) {
+        errorMsg.textContent = 'Не удалось отправить запрос. Попробуй позже.';
+    }
+});
+
 // ===== Кнопка «Забыл пароль» — отправка репорта =====
 forgotBtn.addEventListener('click', async () => {
     const nick = document.getElementById('nickname').value.trim().toUpperCase();
-    if (!allowedNicks.includes(nick)) {
-        errorMsg.textContent = 'Такого ника нет в списке.';
-        return;
-    }
     try {
         await reportsRef.push({ nick: nick, time: new Date().toLocaleString(), status: 'new' });
         errorMsg.textContent = '';
@@ -243,7 +292,7 @@ backBtn.addEventListener('click', logout);
 
 // ===== Автовход =====
 const savedNick = localStorage.getItem('drakeNick');
-if (savedNick && allowedNicks.includes(savedNick) && location.hash !== '#admin') {
+if (savedNick && allNicks().includes(savedNick) && location.hash !== '#admin') {
     enterClan(savedNick);
 }
 
@@ -256,6 +305,7 @@ adminLoginBtn.addEventListener('click', () => {
     if (adminPass.value === ADMIN_PASS) {
         adminLogin.classList.add('hidden');
         adminPanel.classList.remove('hidden');
+        loadRequests();
         loadReports();
     } else {
         adminInfo.textContent = 'Неверный админ-пароль.';
@@ -263,7 +313,66 @@ adminLoginBtn.addEventListener('click', () => {
     }
 });
 
-// Загрузка и показ репортов
+// ===== Заявки на вступление =====
+function loadRequests() {
+    requestsRef.on('value', (snap) => {
+        adminRequests.innerHTML = '';
+        const reqs = snap.val();
+        let hasNew = false;
+
+        if (!reqs) {
+            adminRequests.innerHTML = '<p class="empty">Заявок нет.</p>';
+            return;
+        }
+
+        Object.keys(reqs).forEach(key => {
+            const r = reqs[key];
+            if (r.status !== 'new') return;
+            hasNew = true;
+
+            const row = document.createElement('div');
+            row.className = 'report-row';
+
+            const label = document.createElement('span');
+            label.className = 'report-label';
+            label.textContent = r.nick + ' — ' + (r.time || '');
+
+            const buttons = document.createElement('div');
+            buttons.className = 'report-buttons';
+
+            const acceptBtn = document.createElement('button');
+            acceptBtn.className = 'btn btn-small';
+            acceptBtn.textContent = 'Принять';
+            acceptBtn.addEventListener('click', async () => {
+                await approvedRef.child(r.nick).set(true);   // ник одобрен
+                await requestsRef.child(key).remove();       // заявка закрыта
+                adminInfo.textContent = 'Ник ' + r.nick + ' добавлен. Теперь он может зарегистрироваться.';
+                adminInfo.className = 'info';
+            });
+
+            const denyBtn = document.createElement('button');
+            denyBtn.className = 'btn btn-small btn-danger';
+            denyBtn.textContent = 'Отклонить';
+            denyBtn.addEventListener('click', async () => {
+                await requestsRef.child(key).remove();
+                adminInfo.textContent = 'Заявка от ' + r.nick + ' отклонена.';
+                adminInfo.className = 'info';
+            });
+
+            buttons.appendChild(acceptBtn);
+            buttons.appendChild(denyBtn);
+            row.appendChild(label);
+            row.appendChild(buttons);
+            adminRequests.appendChild(row);
+        });
+
+        if (!hasNew) {
+            adminRequests.innerHTML = '<p class="empty">Новых заявок нет.</p>';
+        }
+    });
+}
+
+// ===== Репорты (сброс пароля) =====
 function loadReports() {
     reportsRef.on('value', (snap) => {
         adminReports.innerHTML = '';
