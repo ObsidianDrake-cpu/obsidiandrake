@@ -17,6 +17,7 @@ const reportsRef = db.ref('reports');
 const onlineRef = db.ref('online');
 const requestsRef = db.ref('requests');
 const approvedRef = db.ref('approved');
+const rolesRef = db.ref('roles');
 
 // ===== Вайтлист (постоянные участники) =====
 const allowedNicks = [
@@ -35,16 +36,28 @@ function allNicks() {
 const LEADER_NICK = "NK_BLACKANGEL";
 const CO_LEADER_NICKS = ["MER3OST", "KAVAAPARAT_GPOALT", "SAINE", "MANICMIDAS"];
 
+// Роли из базы (если админ менял — база главнее дефолта)
+let rolesData = {};
+
+function getRole(nick) {
+    if (rolesData[nick]) return rolesData[nick];
+    if (nick === LEADER_NICK) return 'leader';
+    if (CO_LEADER_NICKS.includes(nick)) return 'coleader';
+    return 'member';
+}
+
 function getNickClass(nick) {
-    if (nick === LEADER_NICK) return "leader";
-    if (CO_LEADER_NICKS.includes(nick)) return "coleader";
-    return "member";
+    const role = getRole(nick);
+    if (role === 'leader') return 'leader';
+    if (role === 'coleader') return 'coleader';
+    return 'member';
 }
 
 function getRoleName(nick) {
-    if (nick === LEADER_NICK) return "Лидер";
-    if (CO_LEADER_NICKS.includes(nick)) return "Со-лидер";
-    return "Участник";
+    const role = getRole(nick);
+    if (role === 'leader') return 'Лидер';
+    if (role === 'coleader') return 'Со-лидер';
+    return 'Участник';
 }
 
 // ===== Админ-пароль (ЗАМЕНИ на свой!) =====
@@ -58,9 +71,20 @@ const adminLogin = document.getElementById('adminLogin');
 const adminPanel = document.getElementById('adminPanel');
 const adminPass = document.getElementById('adminPass');
 const adminLoginBtn = document.getElementById('adminLoginBtn');
+const adminBackBtn = document.getElementById('adminBackBtn');
 const adminReports = document.getElementById('adminReports');
 const adminRequests = document.getElementById('adminRequests');
+const adminRoles = document.getElementById('adminRoles');
 const adminInfo = document.getElementById('adminInfo');
+const sectionReports = document.getElementById('sectionReports');
+const sectionRequests = document.getElementById('sectionRequests');
+const sectionRoles = document.getElementById('sectionRoles');
+const tabReports = document.getElementById('tabReports');
+const tabRequests = document.getElementById('tabRequests');
+const tabRoles = document.getElementById('tabRoles');
+const hdrReportsBtn = document.getElementById('hdrReportsBtn');
+const hdrRequestsBtn = document.getElementById('hdrRequestsBtn');
+const hdrRolesBtn = document.getElementById('hdrRolesBtn');
 const errorMsg = document.getElementById('errorMsg');
 const successMsg = document.getElementById('successMsg');
 const submitBtn = document.getElementById('submitBtn');
@@ -157,6 +181,12 @@ approvedRef.on('value', (snap) => {
     renderMembers();
 });
 
+rolesRef.on('value', (snap) => {
+    rolesData = snap.val() || {};
+    renderMembers();
+    renderRoles();
+});
+
 // ===== Навигация =====
 function showClanPage() {
     showPage('clan');
@@ -173,6 +203,7 @@ function logout() {
     passwordInput.value = '';
     requestBtn.classList.add('hidden');
     forgotBtn.classList.add('hidden');
+    hideLeaderButtons();
     successMsg.textContent = '';
     errorMsg.textContent = '';
     showPage('login');
@@ -182,8 +213,57 @@ function enterClan(nick) {
     currentNick = nick;
     localStorage.setItem('drakeNick', nick);
     goOnline(nick);
+    updateLeaderButtons();
     showClanPage();
 }
+
+// ===== Кнопки лидера в шапке =====
+function updateLeaderButtons() {
+    const isLeader = currentNick === LEADER_NICK;
+    document.querySelectorAll('.leader-only').forEach(btn => {
+        btn.classList.toggle('hidden', !isLeader);
+    });
+}
+
+function hideLeaderButtons() {
+    document.querySelectorAll('.leader-only').forEach(btn => {
+        btn.classList.add('hidden');
+    });
+}
+
+// Открыть админку без пароля (лидер уже вошёл на сайт)
+function openAdminAsLeader(section) {
+    showPage('admin');
+    adminLogin.classList.add('hidden');
+    adminPanel.classList.remove('hidden');
+    showSection(section);
+    loadReports();
+    loadRequests();
+    loadRoles();
+}
+
+hdrReportsBtn.addEventListener('click', () => openAdminAsLeader('reports'));
+hdrRequestsBtn.addEventListener('click', () => openAdminAsLeader('requests'));
+hdrRolesBtn.addEventListener('click', () => openAdminAsLeader('roles'));
+
+// ===== Переключение вкладок админки =====
+function showSection(name) {
+    sectionReports.classList.toggle('hidden', name !== 'reports');
+    sectionRequests.classList.toggle('hidden', name !== 'requests');
+    sectionRoles.classList.toggle('hidden', name !== 'roles');
+}
+
+tabReports.addEventListener('click', () => showSection('reports'));
+tabRequests.addEventListener('click', () => showSection('requests'));
+tabRoles.addEventListener('click', () => showSection('roles'));
+
+adminBackBtn.addEventListener('click', () => {
+    if (currentNick) {
+        showClanPage();
+    } else {
+        showPage('login');
+    }
+});
 
 // ===== Кнопка «Вступить» =====
 submitBtn.addEventListener('click', async () => {
@@ -255,7 +335,6 @@ requestBtn.addEventListener('click', async () => {
         return;
     }
     try {
-        // не дублируем заявку
         const snap = await requestsRef.once('value');
         const reqs = snap.val() || {};
         const already = Object.values(reqs).some(r => r.nick === nick && r.status === 'new');
@@ -296,7 +375,7 @@ if (savedNick && allNicks().includes(savedNick) && location.hash !== '#admin') {
     enterClan(savedNick);
 }
 
-// ===== Админка: открывается только по адресу сайт/#admin =====
+// ===== Админка по адресу сайт/#admin (вход по паролю) =====
 if (location.hash === '#admin') {
     showPage('admin');
 }
@@ -305,72 +384,15 @@ adminLoginBtn.addEventListener('click', () => {
     if (adminPass.value === ADMIN_PASS) {
         adminLogin.classList.add('hidden');
         adminPanel.classList.remove('hidden');
-        loadRequests();
+        showSection('reports');
         loadReports();
+        loadRequests();
+        loadRoles();
     } else {
         adminInfo.textContent = 'Неверный админ-пароль.';
         adminInfo.className = 'info info-error';
     }
 });
-
-// ===== Заявки на вступление =====
-function loadRequests() {
-    requestsRef.on('value', (snap) => {
-        adminRequests.innerHTML = '';
-        const reqs = snap.val();
-        let hasNew = false;
-
-        if (!reqs) {
-            adminRequests.innerHTML = '<p class="empty">Заявок нет.</p>';
-            return;
-        }
-
-        Object.keys(reqs).forEach(key => {
-            const r = reqs[key];
-            if (r.status !== 'new') return;
-            hasNew = true;
-
-            const row = document.createElement('div');
-            row.className = 'report-row';
-
-            const label = document.createElement('span');
-            label.className = 'report-label';
-            label.textContent = r.nick + ' — ' + (r.time || '');
-
-            const buttons = document.createElement('div');
-            buttons.className = 'report-buttons';
-
-            const acceptBtn = document.createElement('button');
-            acceptBtn.className = 'btn btn-small';
-            acceptBtn.textContent = 'Принять';
-            acceptBtn.addEventListener('click', async () => {
-                await approvedRef.child(r.nick).set(true);   // ник одобрен
-                await requestsRef.child(key).remove();       // заявка закрыта
-                adminInfo.textContent = 'Ник ' + r.nick + ' добавлен. Теперь он может зарегистрироваться.';
-                adminInfo.className = 'info';
-            });
-
-            const denyBtn = document.createElement('button');
-            denyBtn.className = 'btn btn-small btn-danger';
-            denyBtn.textContent = 'Отклонить';
-            denyBtn.addEventListener('click', async () => {
-                await requestsRef.child(key).remove();
-                adminInfo.textContent = 'Заявка от ' + r.nick + ' отклонена.';
-                adminInfo.className = 'info';
-            });
-
-            buttons.appendChild(acceptBtn);
-            buttons.appendChild(denyBtn);
-            row.appendChild(label);
-            row.appendChild(buttons);
-            adminRequests.appendChild(row);
-        });
-
-        if (!hasNew) {
-            adminRequests.innerHTML = '<p class="empty">Новых заявок нет.</p>';
-        }
-    });
-}
 
 // ===== Репорты (сброс пароля) =====
 function loadReports() {
@@ -428,6 +450,122 @@ function loadReports() {
         if (!hasNew) {
             adminReports.innerHTML = '<p class="empty">Новых репортов нет.</p>';
         }
+    });
+}
+
+// ===== Заявки на вступление =====
+function loadRequests() {
+    requestsRef.on('value', (snap) => {
+        adminRequests.innerHTML = '';
+        const reqs = snap.val();
+        let hasNew = false;
+
+        if (!reqs) {
+            adminRequests.innerHTML = '<p class="empty">Заявок нет.</p>';
+            return;
+        }
+
+        Object.keys(reqs).forEach(key => {
+            const r = reqs[key];
+            if (r.status !== 'new') return;
+            hasNew = true;
+
+            const row = document.createElement('div');
+            row.className = 'report-row';
+
+            const label = document.createElement('span');
+            label.className = 'report-label';
+            label.textContent = r.nick + ' — ' + (r.time || '');
+
+            const buttons = document.createElement('div');
+            buttons.className = 'report-buttons';
+
+            const acceptBtn = document.createElement('button');
+            acceptBtn.className = 'btn btn-small';
+            acceptBtn.textContent = 'Принять';
+            acceptBtn.addEventListener('click', async () => {
+                await approvedRef.child(r.nick).set(true);
+                await requestsRef.child(key).remove();
+                adminInfo.textContent = 'Ник ' + r.nick + ' добавлен. Теперь он может зарегистрироваться.';
+                adminInfo.className = 'info';
+            });
+
+            const denyBtn = document.createElement('button');
+            denyBtn.className = 'btn btn-small btn-danger';
+            denyBtn.textContent = 'Отклонить';
+            denyBtn.addEventListener('click', async () => {
+                await requestsRef.child(key).remove();
+                adminInfo.textContent = 'Заявка от ' + r.nick + ' отклонена.';
+                adminInfo.className = 'info';
+            });
+
+            buttons.appendChild(acceptBtn);
+            buttons.appendChild(denyBtn);
+            row.appendChild(label);
+            row.appendChild(buttons);
+            adminRequests.appendChild(row);
+        });
+
+        if (!hasNew) {
+            adminRequests.innerHTML = '<p class="empty">Новых заявок нет.</p>';
+        }
+    });
+}
+
+// ===== Роли участников (только лидер) =====
+function renderRoles() {
+    if (!adminRoles) return;
+    adminRoles.innerHTML = '';
+
+    allNicks().forEach(nick => {
+        const role = getRole(nick);
+
+        const row = document.createElement('div');
+        row.className = 'report-row';
+
+        const label = document.createElement('span');
+        label.className = 'report-label';
+        label.innerHTML = '';
+        const nameSpan = document.createElement('b');
+        nameSpan.className = 'msg-nick ' + getNickClass(nick);
+        nameSpan.textContent = nick;
+        const roleSpan = document.createElement('span');
+        roleSpan.textContent = ' — ' + getRoleName(nick);
+        label.appendChild(nameSpan);
+        label.appendChild(roleSpan);
+
+        const buttons = document.createElement('div');
+        buttons.className = 'report-buttons';
+
+        if (nick !== LEADER_NICK) {
+            if (role === 'member') {
+                const promoteBtn = document.createElement('button');
+                promoteBtn.className = 'btn btn-small';
+                promoteBtn.textContent = 'Повысить до со-лидера';
+                promoteBtn.addEventListener('click', async () => {
+                    await rolesRef.child(nick).set('coleader');
+                    adminInfo.textContent = nick + ' теперь со-лидер.';
+                    adminInfo.className = 'info';
+                });
+                buttons.appendChild(promoteBtn);
+            }
+
+            if (role === 'coleader') {
+                const demoteBtn = document.createElement('button');
+                demoteBtn.className = 'btn btn-small btn-danger';
+                demoteBtn.textContent = 'Понизить до участника';
+                demoteBtn.addEventListener('click', async () => {
+                    await rolesRef.child(nick).set('member');
+                    adminInfo.textContent = nick + ' теперь участник.';
+                    adminInfo.className = 'info';
+                });
+                buttons.appendChild(demoteBtn);
+            }
+        }
+
+        row.appendChild(label);
+        row.appendChild(buttons);
+        adminRoles.appendChild(row);
     });
 }
 
