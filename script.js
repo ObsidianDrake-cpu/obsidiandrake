@@ -21,6 +21,16 @@ const allowedNicks = [
     "MANICMIDAS", "KOT", "MHAXIE"
 ];
 
+// ===== Роли =====
+const LEADER_NICK = "NK_BLACKANGEL";
+const CO_LEADER_NICKS = ["MER3OST", "KAVAAPARAT_GPOALT", "SAINE", "MANICMIDAS"];
+
+function getNickClass(nick) {
+    if (nick === LEADER_NICK) return "leader";
+    if (CO_LEADER_NICKS.includes(nick)) return "coleader";
+    return "member";
+}
+
 // ===== Админ-пароль (ЗАМЕНИ на свой!) =====
 const ADMIN_PASS = "DRAGON-2024";
 
@@ -117,7 +127,7 @@ submitBtn.addEventListener('click', async () => {
             if (snap.val().passHash !== h) {
                 errorMsg.textContent = 'Неверный пароль.';
                 passwordInput.value = '';
-                forgotBtn.classList.remove('hidden'); // показать кнопку репорта
+                forgotBtn.classList.remove('hidden');
                 return;
             }
             enterClan(nick);
@@ -215,7 +225,7 @@ function loadReports() {
             ignoreBtn.className = 'btn btn-small';
             ignoreBtn.textContent = 'Игнорировать';
             ignoreBtn.addEventListener('click', async () => {
-                await reportsRef.child(key).update({ status: 'ignored' }); // репорт закрыт без сброса
+                await reportsRef.child(key).update({ status: 'ignored' });
                 adminInfo.textContent = 'Репорт по ' + r.nick + ' закрыт. Аккаунт не тронут.';
                 adminInfo.className = 'info';
             });
@@ -224,8 +234,8 @@ function loadReports() {
             resetBtn.className = 'btn btn-small btn-danger';
             resetBtn.textContent = 'Сбросить аккаунт';
             resetBtn.addEventListener('click', async () => {
-                await usersRef.child(r.nick).remove();       // аккаунт удалён
-                await reportsRef.child(key).remove();        // репорт закрыт
+                await usersRef.child(r.nick).remove();
+                await reportsRef.child(key).remove();
                 adminInfo.textContent = 'Аккаунт ' + r.nick + ' сброшен. Он может зарегистрироваться заново.';
                 adminInfo.className = 'info';
             });
@@ -256,15 +266,19 @@ chatRef.limitToLast(200).on('child_added', (snap) => {
     const m = snap.val();
     const div = document.createElement('div');
     div.className = 'message';
+
     const nickSpan = document.createElement('b');
-    nickSpan.className = 'msg-nick';
+    nickSpan.className = 'msg-nick ' + getNickClass(m.nick);
     nickSpan.textContent = m.nick;
+
     const textSpan = document.createElement('span');
     textSpan.className = 'msg-text';
     textSpan.textContent = m.text;
+
     const timeSpan = document.createElement('span');
     timeSpan.className = 'msg-time';
     timeSpan.textContent = ' (' + (m.time || '') + ')';
+
     div.appendChild(nickSpan);
     div.appendChild(textSpan);
     div.appendChild(timeSpan);
