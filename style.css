@@ -105,7 +105,7 @@ body {
     background: #e86a6a;
 }
 
-/* ===== Сообщения ===== */
+/* ===== Сообщения об ошибках и успехе ===== */
 .error {
     color: #ff7a7a;
     margin-top: 14px;
@@ -139,19 +139,89 @@ body {
     margin: 0;
 }
 
-.messages-wrap {
+.clan-main {
     flex: 1;
+    display: flex;
     overflow: hidden;
-    padding: 16px 20px 0;
+}
+
+/* Панель участников */
+.members-panel {
+    width: 260px;
+    flex-shrink: 0;
+    background: #221840;
+    border-right: 1px solid #4a3a70;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.members-panel h2 {
+    font-size: 16px;
+    color: #ffa419;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+}
+
+.online-count {
+    color: #7ae88a;
+    font-size: 13px;
+}
+
+.member-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.member-row.online {
+    background: rgba(122, 232, 138, 0.08);
+}
+
+.member-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #5a4f75;
+    flex-shrink: 0;
+}
+
+.member-row.online .member-dot {
+    background: #7ae88a;
+    box-shadow: 0 0 6px #7ae88a;
+}
+
+.member-role {
+    margin-left: auto;
+    font-size: 11px;
+    color: #9d8fb5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.member-you {
+    font-size: 11px;
+    color: #ffa419;
+}
+
+/* Чат */
+.chat-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .messages {
-    height: 100%;
+    flex: 1;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding-bottom: 8px;
+    padding: 16px 20px 8px;
 }
 
 .message {
@@ -163,8 +233,23 @@ body {
 }
 
 .msg-nick {
+    margin-right: 4px;
+}
+
+.msg-nick.leader {
     color: #ffa419;
-    margin-right: 6px;
+}
+
+.msg-nick.coleader {
+    color: #8b5cf6;
+}
+
+.msg-nick.member {
+    color: #e8e0f0;
+}
+
+.msg-text {
+    color: #d8d8e0;
 }
 
 .msg-time {
@@ -231,7 +316,16 @@ body {
 }
 
 /* ===== Мобильные ===== */
-@media (max-width: 600px) {
+@media (max-width: 700px) {
+    .clan-main {
+        flex-direction: column-reverse;
+    }
+    .members-panel {
+        width: 100%;
+        max-height: 34vh;
+        border-right: none;
+        border-top: 1px solid #4a3a70;
+    }
     .report-row {
         flex-direction: column;
         align-items: stretch;
@@ -239,23 +333,4 @@ body {
     .report-buttons {
         justify-content: flex-end;
     }
-}
-.msg-nick {
-    margin-right: 6px;
-}
-.msg-nick.leader {
-    color: #ffa419;
-}
-.msg-nick.coleader {
-    color: #8b5cf6;
-}
-.msg-nick.member {
-    color: #e8e0f0;
-}
-.msg-text {
-    color: #d8d8e0;
-}
-.msg-time {
-    color: #8a7ba5;
-    font-size: 12px;
 }
