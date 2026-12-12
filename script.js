@@ -14,6 +14,7 @@ const db = firebase.database();
 const chatRef = db.ref('chat');
 const usersRef = db.ref('users');
 const reportsRef = db.ref('reports');
+const onlineRef = db.ref('online');
 
 // ===== Вайтлист =====
 const allowedNicks = [
@@ -29,6 +30,12 @@ function getNickClass(nick) {
     if (nick === LEADER_NICK) return "leader";
     if (CO_LEADER_NICKS.includes(nick)) return "coleader";
     return "member";
+}
+
+function getRoleName(nick) {
+    if (nick === LEADER_NICK) return "Лидер";
+    if (CO_LEADER_NICKS.includes(nick)) return "Со-лидер";
+    return "Участник";
 }
 
 // ===== Админ-пароль (ЗАМЕНИ на свой!) =====
@@ -53,8 +60,11 @@ const messages = document.getElementById('messages');
 const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const passwordInput = document.getElementById('passwordInput');
+const membersList = document.getElementById('membersList');
+const onlineCount = document.getElementById('onlineCount');
 
 let currentNick = null;
+let currentOnlineRef = null;
 
 // Хеш пароля (SHA-256)
 async function hashPassword(p) {
@@ -74,13 +84,72 @@ function showPage(page) {
     adminPage.classList.toggle('hidden', page !== 'admin');
 }
 
+// Пометить себя как онлайн (и автоудаление при закрытии страницы)
+function goOnline(nick) {
+    if (currentOnlineRef) {
+        currentOnlineRef.onDisconnect().cancel();
+        currentOnlineRef.remove();
+    }
+    currentOnlineRef = onlineRef.child(nick);
+    currentOnlineRef.set(true);
+    currentOnlineRef.onDisconnect().remove();
+}
+
+// ===== Список участников =====
+function renderMembers(online) {
+    membersList.innerHTML = '';
+    let onlineTotal = 0;
+
+    allowedNicks.forEach(nick => {
+        const isOnline = !!(online && online[nick]);
+        if (isOnline) onlineTotal++;
+
+        const row = document.createElement('div');
+        row.className = 'member-row' + (isOnline ? ' online' : '');
+
+        const dot = document.createElement('span');
+        dot.className = 'member-dot';
+
+        const name = document.createElement('span');
+        name.className = 'msg-nick ' + getNickClass(nick);
+        name.textContent = nick;
+
+        const role = document.createElement('span');
+        role.className = 'member-role';
+        role.textContent = getRoleName(nick);
+
+        row.appendChild(dot);
+        row.appendChild(name);
+        row.appendChild(role);
+
+        if (nick === currentNick) {
+            const you = document.createElement('span');
+            you.className = 'member-you';
+            you.textContent = '(ты)';
+            row.appendChild(you);
+        }
+
+        membersList.appendChild(row);
+    });
+
+    onlineCount.textContent = onlineTotal + '/' + allowedNicks.length;
+}
+
+onlineRef.on('value', (snap) => {
+    renderMembers(snap.val());
+});
+
+// ===== Навигация =====
 function showClanPage() {
     showPage('clan');
-    successMsg.textContent = 'Ты в клане.';
-    errorMsg.textContent = '';
 }
 
 function logout() {
+    if (currentOnlineRef) {
+        currentOnlineRef.onDisconnect().cancel();
+        currentOnlineRef.remove();
+        currentOnlineRef = null;
+    }
     localStorage.removeItem('drakeNick');
     currentNick = null;
     passwordInput.value = '';
@@ -93,6 +162,7 @@ function logout() {
 function enterClan(nick) {
     currentNick = nick;
     localStorage.setItem('drakeNick', nick);
+    goOnline(nick);
     showClanPage();
 }
 
@@ -174,8 +244,7 @@ backBtn.addEventListener('click', logout);
 // ===== Автовход =====
 const savedNick = localStorage.getItem('drakeNick');
 if (savedNick && allowedNicks.includes(savedNick) && location.hash !== '#admin') {
-    currentNick = savedNick;
-    showClanPage();
+    enterClan(savedNick);
 }
 
 // ===== Админка: открывается только по адресу сайт/#admin =====
