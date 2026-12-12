@@ -12,7 +12,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const chatRef = db.ref('chat');
-const onlineRef = db.ref('online');   // кто сейчас в сети
+const onlineRef = db.ref('online');
 
 // ===== Вайтлист =====
 const allowedNicks = [
@@ -32,20 +32,18 @@ const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 
 let currentNick = null;
-let myOnlineRef = null;   // ссылка на "свой" слот в базе
+let myOnlineRef = null;
 
-// Показать страницу клана
 function showClanPage() {
     loginForm.classList.add('hidden');
     clanPage.classList.remove('hidden');
     clanPage.classList.add('flex');
 }
 
-// Вернуться на вход
 function logout() {
     if (myOnlineRef) {
-        myOnlineRef.remove();          // освобождаем ник
-        myOnlineRef.cancel();          // отменяем onDisconnect
+        myOnlineRef.onDisconnect().cancel();
+        myOnlineRef.remove();
         myOnlineRef = null;
     }
     localStorage.removeItem('drakeNick');
@@ -57,36 +55,23 @@ function logout() {
     errorMsg.textContent = '';
 }
 
-// Занять ник в базе: если занят — отказ
-function claimNick(nick) {
-    return onlineRef.child(nick).transaction(function(slot) {
-        if (slot === null) {
-            return { since: Date.now() };   // ник свободен — занимаем
-        }
-        return;                              // ник занят — отмена
-    }).then(function(result) {
-        if (!result.committed) {
-            throw new Error('Занят');
-        }
-    });
-}
-
-// Вход под ником
+// Вход под ником: запоминаем и занимаем слот
 function enterClan(nick) {
     currentNick = nick;
-    localStorage.setItem('drakeNick', nick);   // запомнить вход
+    localStorage.setItem('drakeNick', nick);
 
-    // занять ник в базе
-    onlineRef.child(nick).set({ since: Date.now() });
+    if (myOnlineRef) {
+        myOnlineRef.onDisconnect().cancel();
+    }
     myOnlineRef = onlineRef.child(nick);
-    // если закрыл вкладку или выключил комп — ник освободится сам
+    myOnlineRef.set({ since: Date.now() });
     myOnlineRef.onDisconnect().remove();
 
     successMsg.textContent = 'Ты в клане.';
     showClanPage();
 }
 
-// ===== Кнопка «Вступить» =====
+// ===== Кнопка «Вступить» (ручной вход) =====
 submitBtn.addEventListener('click', () => {
     const nick = document.getElementById('nickname').value.trim().toUpperCase();
     if (!nick) {
@@ -107,12 +92,11 @@ submitBtn.addEventListener('click', () => {
             if (snap.exists()) {
                 throw new Error('Занят');
             }
-            return claimNick(nick);
+            return enterClan(nick);
         })
-        .then(() => enterClan(nick))
         .catch(err => {
             if (err.message === 'Занят') {
-                errorMsg.textContent = 'Этот ник сейчас использует кто-то другой. Пусть выйдет — или подожди.';
+                errorMsg.textContent = 'Этот ник сейчас использует кто-то другой.';
             } else {
                 errorMsg.textContent = 'Не удалось войти. Проверь интернет и попробуй ещё раз.';
             }
@@ -122,23 +106,12 @@ submitBtn.addEventListener('click', () => {
         });
 });
 
-// ===== Кнопка «Назад к входу» =====
-backBtn.addEventListener('click', logout);
-
-// ===== Автовход: если ник сохранён — входим сразу =====
+// ===== Автовход =====
+// Если ник уже сохранён в этом браузере — это точно тот же человек,
+// поэтому просто занимаем слот заново, без проверки «занят/свободен».
 const savedNick = localStorage.getItem('drakeNick');
 if (savedNick && allowedNicks.includes(savedNick)) {
-    onlineRef.child(savedNick).once('value')
-        .then(snap => {
-            if (snap.exists()) {
-                // ник занят другим человеком — автологин не сработал
-                localStorage.removeItem('drakeNick');
-                errorMsg.textContent = 'Твой ник сейчас занят. Если это ты с другого устройства — выйди там.';
-            } else {
-                enterClan(savedNick);
-            }
-        })
-        .catch(() => {});
+    enterClan(savedNick);
 }
 
 // ===== Чат =====
