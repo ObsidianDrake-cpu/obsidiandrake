@@ -33,7 +33,12 @@
     <div id="clanPage" class="clan-container hidden">
         <header class="clan-header">
             <h1 class="logo">Obsidian Drake</h1>
-            <button id="backBtn" class="btn btn-small">Назад к входу</button>
+            <div class="header-buttons">
+                <button id="hdrReportsBtn" class="btn btn-small leader-only hidden">Репорты</button>
+                <button id="hdrRequestsBtn" class="btn btn-small leader-only hidden">Заявки</button>
+                <button id="hdrRolesBtn" class="btn btn-small leader-only hidden">Роли</button>
+                <button id="backBtn" class="btn btn-small">Назад к входу</button>
+            </div>
         </header>
 
         <main class="clan-main">
@@ -54,11 +59,11 @@
         </main>
     </div>
 
-    <!-- ===== Админка (открывается по адресу сайт/#admin) ===== -->
+    <!-- ===== Админка (по адресу сайт/#admin или из шапки лидера) ===== -->
     <div id="adminPage" class="admin-container hidden">
         <h1 class="logo">Админ-панель</h1>
 
-        <!-- Экран входа админа -->
+        <!-- Экран входа админа (по паролю, для доступа с любого устройства) -->
         <div id="adminLogin" class="form-box">
             <input type="password" id="adminPass" class="input" placeholder="Админ-пароль" maxlength="30">
             <button id="adminLoginBtn" class="btn">Войти</button>
@@ -68,11 +73,27 @@
         <div id="adminPanel" class="hidden">
             <p id="adminInfo" class="info"></p>
 
-            <h2 class="admin-subtitle">Заявки на вступление</h2>
-            <div id="adminRequests"></div>
+            <div class="admin-tabs">
+                <button id="tabReports" class="btn btn-small">Репорты</button>
+                <button id="tabRequests" class="btn btn-small">Заявки</button>
+                <button id="tabRoles" class="btn btn-small">Роли</button>
+                <button id="adminBackBtn" class="btn btn-small">Назад</button>
+            </div>
 
-            <h2 class="admin-subtitle">Репорты (сброс пароля)</h2>
-            <div id="adminReports"></div>
+            <div id="sectionReports">
+                <h2 class="admin-subtitle">Репорты (сброс пароля)</h2>
+                <div id="adminReports"></div>
+            </div>
+
+            <div id="sectionRequests" class="hidden">
+                <h2 class="admin-subtitle">Заявки на вступление</h2>
+                <div id="adminRequests"></div>
+            </div>
+
+            <div id="sectionRoles" class="hidden">
+                <h2 class="admin-subtitle">Роли участников</h2>
+                <div id="adminRoles"></div>
+            </div>
         </div>
     </div>
 
