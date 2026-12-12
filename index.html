@@ -2,43 +2,46 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>OBSIDIANDRAKE — Вход</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obsidian Drake</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <!-- Firebase (compat-версия) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
-    <div class="container">
-        <h1>OBSIDIANDRAKE</h1>
-        <p>Фанатский ресурс клана. Для доступа нужно быть в списке участников.</p>
 
-        <!-- Форма входа -->
-        <div id="loginForm" class="card">
-            <input type="text" id="nickname" placeholder="Твой ник в игре" required>
-            <button id="submitBtn">Вступить</button>
-            <div id="errorMsg" class="error"></div>
-            <div id="successMsg" class="success hidden"></div>
+    <!-- ===== Страница входа ===== -->
+    <div id="loginForm" class="login-container">
+        <h1>Obsidian Drake</h1>
+        <p class="subtitle">Вход в клан</p>
+
+        <div class="form-box">
+            <input type="text" id="nickname" class="input" placeholder="Ник" maxlength="20">
+            <input type="password" id="passwordInput" class="input" placeholder="Пароль" maxlength="30">
+            <button id="submitBtn" class="btn">Вступить</button>
         </div>
 
-        <!-- Страница после входа -->
-        <div id="clanPage" class="hidden">
-            <aside class="chat">
-                <h2>Чат клана</h2>
-                <div id="messages"></div>
-                <form id="chatForm" autocomplete="off">
-                    <input type="text" id="chatInput" placeholder="Написать сообщение..." maxlength="300">
-                    <button type="submit">➤</button>
-                </form>
-            </aside>
-            <div class="content">
-                <h2>Добро пожаловать!</h2>
-                <p>Здесь может быть информация о клане: правила, фото, расписание ивентов.</p>
-                <button id="backBtn">Назад к входу</button>
-            </div>
-        </div>
+        <p id="errorMsg" class="error"></p>
+        <p id="successMsg" class="success"></p>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <!-- ===== Страница клана ===== -->
+    <div id="clanPage" class="clan-container hidden">
+        <header class="clan-header">
+            <h1>Obsidian Drake</h1>
+            <button id="backBtn" class="btn btn-small">Назад к входу</button>
+        </header>
+
+        <div id="messages" class="messages"></div>
+
+        <form id="chatForm" class="chat-form">
+            <input type="text" id="chatInput" class="input" placeholder="Сообщение..." maxlength="300" autocomplete="off">
+            <button type="submit" class="btn">Отправить</button>
+        </form>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>
