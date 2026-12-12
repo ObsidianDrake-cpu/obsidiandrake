@@ -35,14 +35,22 @@
             <button id="backBtn" class="btn btn-small">Назад к входу</button>
         </header>
 
-        <main class="messages-wrap">
-            <div id="messages" class="messages"></div>
-        </main>
+        <main class="clan-main">
+            <!-- Список участников -->
+            <aside class="members-panel">
+                <h2>Участники <span id="onlineCount" class="online-count"></span></h2>
+                <div id="membersList"></div>
+            </aside>
 
-        <form id="chatForm" class="chat-form">
-            <input type="text" id="chatInput" class="input" placeholder="Сообщение..." maxlength="300" autocomplete="off">
-            <button type="submit" class="btn">Отправить</button>
-        </form>
+            <!-- Чат -->
+            <section class="chat-section">
+                <div id="messages" class="messages"></div>
+                <form id="chatForm" class="chat-form">
+                    <input type="text" id="chatInput" class="input" placeholder="Сообщение..." maxlength="300" autocomplete="off">
+                    <button type="submit" class="btn">Отправить</button>
+                </form>
+            </section>
+        </main>
     </div>
 
     <!-- ===== Админка (открывается по адресу сайт/#admin) ===== -->
