@@ -352,3 +352,21 @@ body {
     margin: 14px 0;
     flex-wrap: wrap;
 }
+
+.error { color:#ff6b6b; min-height:18px; margin-top:8px; }
+.authButtons { display:flex; gap:8px; margin-top:8px; }
+.btnGhost { background:transparent; border:1px solid #555; }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+.dot.online { background:#4caf50; }
+.dot.offline { background:#666; }
+.role-leader { color:#ffa726; }
+.role-coleader { color:#b388ff; }
+.chatMsg { padding:6px 10px; }
+.layout { display:flex; gap:16px; padding:16px; }
+#membersPanel { width:230px; }
+#chatPanel { flex:1; display:flex; flex-direction:column; }
+#chatBox { flex:1; overflow-y:auto; }
+#chatInputRow { display:flex; gap:8px; padding-top:8px; }
+#chatInput { flex:1; }
+.adminTabs { display:flex; gap:8px; margin:8px 0; }
+.adminSection { max-height:300px; overflow-y:auto; }
