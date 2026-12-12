@@ -269,7 +269,7 @@ chatRef.limitToLast(200).on('child_added', (snap) => {
 
     const nickSpan = document.createElement('b');
     nickSpan.className = 'msg-nick ' + getNickClass(m.nick);
-    nickSpan.textContent = m.nick;
+    nickSpan.textContent = m.nick + ': ';
 
     const textSpan = document.createElement('span');
     textSpan.className = 'msg-text';
