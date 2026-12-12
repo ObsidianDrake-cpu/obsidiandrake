@@ -1,4 +1,4 @@
-// ===== Firebase. ВПИШИ СВОИ ЗНАЧЕНИЯ В ТРИ ПУСТЫХ ПОЛЯ =====
+// ===== Firebase =====
 const firebaseConfig = {
     apiKey: "ВПИШИ",
     authDomain: "ВПИШИ",
@@ -12,52 +12,136 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const chatRef = db.ref('chat');
+const onlineRef = db.ref('online');   // кто сейчас в сети
 
 // ===== Вайтлист =====
 const allowedNicks = [
     "NK_BLACKANGEL", "KAVAAPARAT_GPOALT", "MER3OST", "SAINE",
-    "MANICMIDAS", "KOT", "MHAXIE", "SOLOVAROV1"
+    "MANICMIDAS", "KOT", "MHAXIE"
 ];
 
-// ===== Логин =====
+// ===== Элементы =====
 const loginForm = document.getElementById('loginForm');
 const clanPage = document.getElementById('clanPage');
 const errorMsg = document.getElementById('errorMsg');
 const successMsg = document.getElementById('successMsg');
 const submitBtn = document.getElementById('submitBtn');
 const backBtn = document.getElementById('backBtn');
+const messages = document.getElementById('messages');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
 
-let currentNick = '';
+let currentNick = null;
+let myOnlineRef = null;   // ссылка на "свой" слот в базе
 
+// Показать страницу клана
+function showClanPage() {
+    loginForm.classList.add('hidden');
+    clanPage.classList.remove('hidden');
+    clanPage.classList.add('flex');
+}
+
+// Вернуться на вход
+function logout() {
+    if (myOnlineRef) {
+        myOnlineRef.remove();          // освобождаем ник
+        myOnlineRef.cancel();          // отменяем onDisconnect
+        myOnlineRef = null;
+    }
+    localStorage.removeItem('drakeNick');
+    currentNick = null;
+    clanPage.classList.add('hidden');
+    clanPage.classList.remove('flex');
+    loginForm.classList.remove('hidden');
+    successMsg.textContent = '';
+    errorMsg.textContent = '';
+}
+
+// Занять ник в базе: если занят — отказ
+function claimNick(nick) {
+    return onlineRef.child(nick).transaction(function(slot) {
+        if (slot === null) {
+            return { since: Date.now() };   // ник свободен — занимаем
+        }
+        return;                              // ник занят — отмена
+    }).then(function(result) {
+        if (!result.committed) {
+            throw new Error('Занят');
+        }
+    });
+}
+
+// Вход под ником
+function enterClan(nick) {
+    currentNick = nick;
+    localStorage.setItem('drakeNick', nick);   // запомнить вход
+
+    // занять ник в базе
+    onlineRef.child(nick).set({ since: Date.now() });
+    myOnlineRef = onlineRef.child(nick);
+    // если закрыл вкладку или выключил комп — ник освободится сам
+    myOnlineRef.onDisconnect().remove();
+
+    successMsg.textContent = 'Ты в клане.';
+    showClanPage();
+}
+
+// ===== Кнопка «Вступить» =====
 submitBtn.addEventListener('click', () => {
     const nick = document.getElementById('nickname').value.trim().toUpperCase();
     if (!nick) {
         errorMsg.textContent = 'Введи ник.';
         return;
     }
-    if (allowedNicks.includes(nick)) {
-        currentNick = nick;
-        successMsg.textContent = 'Ты в клане.';
-        clanPage.classList.remove('hidden');
-        clanPage.classList.add('flex');
-    } else {
+    if (!allowedNicks.includes(nick)) {
         errorMsg.textContent = 'Этого ника нет в списке. Доступ запрещён.';
         document.getElementById('nickname').value = '';
+        return;
     }
+
+    submitBtn.disabled = true;
+    errorMsg.textContent = '';
+
+    onlineRef.child(nick).once('value')
+        .then(snap => {
+            if (snap.exists()) {
+                throw new Error('Занят');
+            }
+            return claimNick(nick);
+        })
+        .then(() => enterClan(nick))
+        .catch(err => {
+            if (err.message === 'Занят') {
+                errorMsg.textContent = 'Этот ник сейчас использует кто-то другой. Пусть выйдет — или подожди.';
+            } else {
+                errorMsg.textContent = 'Не удалось войти. Проверь интернет и попробуй ещё раз.';
+            }
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+        });
 });
 
-backBtn.addEventListener('click', () => {
-    clanPage.classList.add('hidden');
-    clanPage.classList.remove('flex');
-    errorMsg.textContent = '';
-    successMsg.textContent = '';
-});
+// ===== Кнопка «Назад к входу» =====
+backBtn.addEventListener('click', logout);
+
+// ===== Автовход: если ник сохранён — входим сразу =====
+const savedNick = localStorage.getItem('drakeNick');
+if (savedNick && allowedNicks.includes(savedNick)) {
+    onlineRef.child(savedNick).once('value')
+        .then(snap => {
+            if (snap.exists()) {
+                // ник занят другим человеком — автологин не сработал
+                localStorage.removeItem('drakeNick');
+                errorMsg.textContent = 'Твой ник сейчас занят. Если это ты с другого устройства — выйди там.';
+            } else {
+                enterClan(savedNick);
+            }
+        })
+        .catch(() => {});
+}
 
 // ===== Чат =====
-const messages = document.getElementById('messages');
-const chatForm = document.getElementById('chatForm');
-const chatInput = document.getElementById('chatInput');
-
 chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = chatInput.value.trim();
