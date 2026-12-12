@@ -21,6 +21,7 @@
             <input type="text" id="nickname" class="input" placeholder="Ник" maxlength="20">
             <input type="password" id="passwordInput" class="input" placeholder="Пароль" maxlength="30">
             <button id="submitBtn" class="btn">Вступить</button>
+            <button id="forgotBtn" class="btn btn-small hidden">Забыл пароль? Отправить репорт админу</button>
         </div>
 
         <p id="errorMsg" class="error"></p>
@@ -40,6 +41,23 @@
             <input type="text" id="chatInput" class="input" placeholder="Сообщение..." maxlength="300" autocomplete="off">
             <button type="submit" class="btn">Отправить</button>
         </form>
+    </div>
+
+    <!-- ===== Админка (открывается по адресу сайт/#admin) ===== -->
+    <div id="adminPage" class="login-container hidden">
+        <h1>Админ-панель</h1>
+
+        <!-- Экран входа админа -->
+        <div id="adminLogin" class="form-box">
+            <input type="password" id="adminPass" class="input" placeholder="Админ-пароль" maxlength="30">
+            <button id="adminLoginBtn" class="btn">Войти</button>
+        </div>
+
+        <!-- Панель с репортами -->
+        <div id="adminPanel" class="hidden">
+            <p id="adminInfo" class="success"></p>
+            <div id="adminReports"></div>
+        </div>
     </div>
 
     <script src="script.js"></script>
