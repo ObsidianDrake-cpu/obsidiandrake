@@ -103,3 +103,16 @@ button:hover { background: #ffb84d; }
 
 .content { flex: 1; padding: 30px; }
 .content h2 { color: #ffb84d; }
+.hidden { display: none !important; }
+
+.report-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
