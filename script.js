@@ -12,7 +12,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const chatRef = db.ref('chat');
-const onlineRef = db.ref('online');
+const usersRef = db.ref('users');
 
 // ===== Вайтлист =====
 const allowedNicks = [
@@ -30,9 +30,21 @@ const backBtn = document.getElementById('backBtn');
 const messages = document.getElementById('messages');
 const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
+const passwordInput = document.getElementById('passwordInput');
 
 let currentNick = null;
-let myOnlineRef = null;
+
+// Хеш пароля (SHA-256). В базе лежит только хеш, не сам пароль.
+async function hashPassword(p) {
+    if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // запасной вариант, если crypto.subtle недоступен
+    let h = 0;
+    for (let i = 0; i < p.length; i++) { h = (h * 31 + p.charCodeAt(i)) | 0; }
+    return 'fb' + (h + 2147483647).toString(16);
+}
 
 function showClanPage() {
     loginForm.classList.add('hidden');
@@ -41,39 +53,29 @@ function showClanPage() {
 }
 
 function logout() {
-    if (myOnlineRef) {
-        myOnlineRef.onDisconnect().cancel();
-        myOnlineRef.remove();
-        myOnlineRef = null;
-    }
     localStorage.removeItem('drakeNick');
     currentNick = null;
     clanPage.classList.add('hidden');
     clanPage.classList.remove('flex');
     loginForm.classList.remove('hidden');
+    passwordInput.value = '';
     successMsg.textContent = '';
     errorMsg.textContent = '';
 }
 
-// Вход под ником: запоминаем и занимаем слот
+// Вход: запоминаем ник в этом браузере
 function enterClan(nick) {
     currentNick = nick;
     localStorage.setItem('drakeNick', nick);
-
-    if (myOnlineRef) {
-        myOnlineRef.onDisconnect().cancel();
-    }
-    myOnlineRef = onlineRef.child(nick);
-    myOnlineRef.set({ since: Date.now() });
-    myOnlineRef.onDisconnect().remove();
-
     successMsg.textContent = 'Ты в клане.';
     showClanPage();
 }
 
-// ===== Кнопка «Вступить» (ручной вход) =====
-submitBtn.addEventListener('click', () => {
+// ===== Кнопка «Вступить» =====
+submitBtn.addEventListener('click', async () => {
     const nick = document.getElementById('nickname').value.trim().toUpperCase();
+    const pass = passwordInput.value;
+
     if (!nick) {
         errorMsg.textContent = 'Введи ник.';
         return;
@@ -83,35 +85,56 @@ submitBtn.addEventListener('click', () => {
         document.getElementById('nickname').value = '';
         return;
     }
+    if (pass.length < 4) {
+        errorMsg.textContent = 'Пароль — минимум 4 символа.';
+        return;
+    }
 
     submitBtn.disabled = true;
     errorMsg.textContent = '';
 
-    onlineRef.child(nick).once('value')
-        .then(snap => {
-            if (snap.exists()) {
-                throw new Error('Занят');
+    try {
+        const h = await hashPassword(pass);
+        const snap = await usersRef.child(nick).once('value');
+
+        if (snap.exists()) {
+            // Аккаунт уже существует — проверяем пароль
+            if (snap.val().passHash !== h) {
+                errorMsg.textContent = 'Неверный пароль.';
+                passwordInput.value = '';
+                return;
             }
-            return enterClan(nick);
-        })
-        .catch(err => {
-            if (err.message === 'Занят') {
-                errorMsg.textContent = 'Этот ник сейчас использует кто-то другой.';
+            enterClan(nick);
+        } else {
+            // Регистрация: закрепляем ник за этим паролем
+            const result = await usersRef.child(nick).transaction(cur => {
+                if (cur === null) {
+                    return { passHash: h, created: Date.now() };
+                }
+                return; // кто-то успел раньше
+            });
+            if (result.committed) {
+                enterClan(nick);
             } else {
-                errorMsg.textContent = 'Не удалось войти. Проверь интернет и попробуй ещё раз.';
+                errorMsg.textContent = 'Ник только что занял кто-то другой.';
             }
-        })
-        .finally(() => {
-            submitBtn.disabled = false;
-        });
+        }
+    } catch (e) {
+        errorMsg.textContent = 'Не удалось войти. Проверь интернет и попробуй ещё раз.';
+    } finally {
+        submitBtn.disabled = false;
+    }
 });
 
+// ===== Кнопка «Назад к входу» =====
+backBtn.addEventListener('click', logout);
+
 // ===== Автовход =====
-// Если ник уже сохранён в этом браузере — это точно тот же человек,
-// поэтому просто занимаем слот заново, без проверки «занят/свободен».
+// В этом браузере уже входили — пароль не спрашиваем.
 const savedNick = localStorage.getItem('drakeNick');
-if (savedNick && allowedNicks.includes(savedNick)) {
-    enterClan(savedNick);
+if (savedNick && allowedNicks.includes(savedNick) && usersRef) {
+    currentNick = savedNick;
+    showClanPage();
 }
 
 // ===== Чат =====
