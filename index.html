@@ -1,103 +1,85 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <link rel="icon" type="image/png" href="obsidiandrakeIcon.png">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Obsidian Drake</title>
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Firebase (compat-версия) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Drake</title>
+  <link rel="icon" type="image/png" href="obsidiandrakeIcon.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- ===== Страница входа ===== -->
-    <div id="loginForm" class="login-container">
-        <h1 class="logo">Obsidian Drake</h1>
-        <p class="subtitle">Вход в клан</p>
+  <!-- ВХОД -->
+  <div id="loginForm" class="page">
+    <h1 class="logo">OBSIDIAN DRAKE</h1>
+    <p class="subtitle">Клановый портал</p>
 
-        <div class="form-box">
-            <input type="text" id="nickname" class="input" placeholder="Ник" maxlength="20" autocomplete="off">
-            <input type="password" id="passwordInput" class="input" placeholder="Пароль" maxlength="30">
-            <button id="submitBtn" class="btn">Вступить</button>
-            <button id="requestBtn" class="btn btn-small hidden">Отправить запрос на вступление</button>
-            <button id="forgotBtn" class="btn btn-small hidden">Забыл пароль? Отправить репорт админу</button>
+    <input id="emailInput" type="email" placeholder="Email (например, nick@drake.gg)">
+    <input id="passInput" type="password" placeholder="Пароль (минимум 6 символов)">
+    <input id="nickInput" type="text" placeholder="Ник в игре (только для регистрации)" maxlength="20" style="display:none">
+
+    <div class="authButtons">
+      <button id="loginBtn" class="btn">Войти</button>
+      <button id="registerBtn" class="btn">Регистрация</button>
+    </div>
+    <div class="authButtons">
+      <button id="resetPassBtn" class="btn btnGhost">Забыл пароль?</button>
+      <button id="joinBtn" class="btn btnGhost">Заявка в клан</button>
+    </div>
+    <div id="loginError" class="error"></div>
+  </div>
+
+  <!-- КЛАН -->
+  <div id="clanPage" class="page" style="display:none">
+    <header>
+      <h1 class="logo">OBSIDIAN DRAKE</h1>
+      <nav>
+        <button id="hdrAdminBtn" class="btn" style="display:none">Панель лидера</button>
+        <button id="hdrLogoutBtn" class="btn btnGhost">Выйти</button>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside id="membersPanel">
+        <h3>Участники <span id="membersCount"></span></h3>
+        <ul id="membersList"></ul>
+      </aside>
+
+      <section id="chatPanel">
+        <div id="chatBox"></div>
+        <div id="chatInputRow">
+          <input id="chatInput" placeholder="Сообщение..." maxlength="300">
+          <button id="sendBtn" class="btn">Отправить</button>
         </div>
-
-        <p id="errorMsg" class="error"></p>
-        <p id="successMsg" class="success"></p>
+      </section>
     </div>
 
-    <!-- ===== Страница клана ===== -->
-    <div id="clanPage" class="clan-container hidden">
-        <header class="clan-header">
-            <h1 class="logo">Obsidian Drake</h1>
-            <div class="header-buttons">
-                <button id="hdrReportsBtn" class="btn btn-small leader-only hidden">Репорты</button>
-                <button id="hdrRequestsBtn" class="btn btn-small leader-only hidden">Заявки</button>
-                <button id="hdrRolesBtn" class="btn btn-small leader-only hidden">Роли</button>
-                <button id="backBtn" class="btn btn-small">Назад к входу</button>
-            </div>
-        </header>
-
-        <main class="clan-main">
-            <!-- Список участников -->
-            <aside class="members-panel">
-                <h2>Участники <span id="onlineCount" class="online-count"></span></h2>
-                <div id="membersList"></div>
-            </aside>
-
-            <!-- Чат -->
-            <section class="chat-section">
-                <div id="messages" class="messages"></div>
-                <form id="chatForm" class="chat-form">
-                    <input type="text" id="chatInput" class="input" placeholder="Сообщение..." maxlength="300" autocomplete="off">
-                    <button type="submit" class="btn">Отправить</button>
-                </form>
-            </section>
-        </main>
+    <!-- Панель лидера -->
+    <div id="adminPanel" style="display:none">
+      <div class="adminHead">
+        <h2>Панель лидера</h2>
+        <button id="adminCloseBtn" class="btn btnGhost">×</button>
+      </div>
+      <div class="adminTabs">
+        <button id="tabRequestsBtn" class="btn">Заявки</button>
+        <button id="tabRolesBtn" class="btn">Роли</button>
+        <button id="tabUsersBtn" class="btn">Участники</button>
+      </div>
+      <div id="sectionRequests" class="adminSection">
+        <table id="tblRequests" class="table"></table>
+      </div>
+      <div id="sectionRoles" class="adminSection" style="display:none">
+        <table id="tblRoles" class="table"></table>
+      </div>
+      <div id="sectionUsers" class="adminSection" style="display:none">
+        <table id="tblUsers" class="table"></table>
+      </div>
     </div>
+  </div>
 
-    <!-- ===== Админка (по адресу сайт/#admin или из шапки лидера) ===== -->
-    <div id="adminPage" class="admin-container hidden">
-        <h1 class="logo">Админ-панель</h1>
-
-        <!-- Экран входа админа (по паролю, для доступа с любого устройства) -->
-        <div id="adminLogin" class="form-box">
-            <input type="password" id="adminPass" class="input" placeholder="Админ-пароль" maxlength="30">
-            <button id="adminLoginBtn" class="btn">Войти</button>
-        </div>
-
-        <!-- Панель -->
-        <div id="adminPanel" class="hidden">
-            <p id="adminInfo" class="info"></p>
-
-            <div class="admin-tabs">
-                <button id="tabReports" class="btn btn-small">Репорты</button>
-                <button id="tabRequests" class="btn btn-small">Заявки</button>
-                <button id="tabRoles" class="btn btn-small">Роли</button>
-                <button id="adminBackBtn" class="btn btn-small">Назад</button>
-            </div>
-
-            <div id="sectionReports">
-                <h2 class="admin-subtitle">Репорты (сброс пароля)</h2>
-                <div id="adminReports"></div>
-            </div>
-
-            <div id="sectionRequests" class="hidden">
-                <h2 class="admin-subtitle">Заявки на вступление</h2>
-                <div id="adminRequests"></div>
-            </div>
-
-            <div id="sectionRoles" class="hidden">
-                <h2 class="admin-subtitle">Роли участников</h2>
-                <div id="adminRoles"></div>
-            </div>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
