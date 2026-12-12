@@ -4,13 +4,14 @@
 
 // ==== 1. Конфиг: ВСТАВЬ СВОЙ, скопируй из старого script.js ====
 const firebaseConfig = {
-  apiKey: "ВСТАВЬ_СВОЙ",
-  authDomain: "ВСТАВЬ_СВОЙ",
-  databaseURL: "ВСТАВЬ_СВОЙ",
-  projectId: "ВСТАВЬ_СВОЙ",
-  storageBucket: "ВСТАВЬ_СВОЙ",
-  messagingSenderId: "ВСТАВЬ_СВОЙ",
-  appId: "ВСТАВЬ_СВОЙ"
+  apiKey: "AIzaSyCDet1mAdeuqWeLBim1GP8y3262_jraD1Q",
+  authDomain: "obsidiandrake-52a73.firebaseapp.com",
+  databaseURL: "https://obsidiandrake-52a73-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "obsidiandrake-52a73",
+  storageBucket: "obsidiandrake-52a73.firebasestorage.app",
+  messagingSenderId: "445753363339",
+  appId: "1:445753363339:web:59c5cf9ad899460d55bd8e",
+  measurementId: "G-WHM0F0XRF5"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
