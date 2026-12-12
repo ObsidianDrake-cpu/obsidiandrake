@@ -239,7 +239,7 @@ function openAdminAsLeader(section) {
     showSection(section);
     loadReports();
     loadRequests();
-    loadRoles();
+    renderRoles();
 }
 
 hdrReportsBtn.addEventListener('click', () => openAdminAsLeader('reports'));
@@ -387,7 +387,7 @@ adminLoginBtn.addEventListener('click', () => {
         showSection('reports');
         loadReports();
         loadRequests();
-        loadRoles();
+        renderRoles();
     } else {
         adminInfo.textContent = 'Неверный админ-пароль.';
         adminInfo.className = 'info info-error';
