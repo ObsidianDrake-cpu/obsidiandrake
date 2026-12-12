@@ -2,7 +2,7 @@
 //  OBSIDIAN DRAKE — Firebase Authentication + Realtime Database
 // ============================================================
 
-// ==== 1. Конфиг: ВСТАВЬ СВОЙ, скопируй из старого script.js ====
+// ==== 1. Конфиг ====
 const firebaseConfig = {
   apiKey: "AIzaSyCDet1mAdeuqWeLBim1GP8y3262_jraD1Q",
   authDomain: "obsidiandrake-52a73.firebaseapp.com",
@@ -74,8 +74,14 @@ $("registerBtn").addEventListener("click", async () => {
 
   // Аккаунт уже создан, но ник не подтверждён — дозаполняем
   if (auth.currentUser) {
-    try { await claimNick(auth.currentUser.uid, nick); }
-    catch (e) { err(translateError(e)); }
+    try {
+      await claimNick(auth.currentUser.uid, nick);
+      err("");
+      alert("Ник подтверждён! Входим...");
+      location.reload();
+    } catch (e) {
+      err(e.message || translateError(e));
+    }
     return;
   }
 
@@ -105,7 +111,7 @@ async function claimNick(uid, nick) {
     db.ref("removed/" + lower).get(),
     db.ref("approved/" + lower).get()
   ]);
-  if (busy.exists()) throw new Error("Такой ник уже занят");
+  if (busy.exists() && busy.val() !== uid) throw new Error("Такой ник уже занят");
   if (banned.exists()) throw new Error("Этот ник удалён из клана");
   if (!ok.exists()) throw new Error("Сначала подай заявку и дождись одобрения");
   await db.ref("users/" + uid).set({ nick, email: auth.currentUser.email });
@@ -127,7 +133,8 @@ auth.onAuthStateChanged(async (user) => {
   }
   myNick = snap.val().nick;
   const roleSnap = await db.ref("roles/" + user.uid).get();
-  myRole = roleSnap.exists() ? roleSnap.val() : "member";
+  const rv = roleSnap.val();
+  myRole = (rv && typeof rv === "object") ? (rv.role || "member") : (rv || "member");
 
   show($("clanPage"));
   $("hdrAdminBtn").style.display = (myRole === "leader") ? "" : "none";
@@ -191,13 +198,15 @@ function startListeners() {
 
   if (myRole === "leader") {
     db.ref("requests").on("value", renderRequests);
-    db.ref("roles").on("value", () => { renderRoles(); renderUsers(); });
   }
 }
 
 // ==== 8. Список участников ====
 const roleOrder = (r) => r === "leader" ? 0 : r === "coleader" ? 1 : 2;
-const roleOf = (uid) => (roleMap[uid]) || "member";
+const roleOf = (uid) => {
+  const r = roleMap[uid];
+  return (r && typeof r === "object") ? (r.role || "member") : (r || "member");
+};
 
 function renderMembers() {
   const list = $("membersList");
@@ -228,6 +237,8 @@ function switchTab(name) {
   ["requests", "roles", "users"].forEach((t) => {
     $("section" + t[0].toUpperCase() + t.slice(1)).style.display = (t === name) ? "" : "none";
   });
+  if (name === "roles") renderRoles();
+  if (name === "users") renderUsers();
 }
 $("tabRequestsBtn").addEventListener("click", () => switchTab("requests"));
 $("tabRolesBtn").addEventListener("click", () => switchTab("roles"));
@@ -248,7 +259,7 @@ function renderRequests(snap) {
       await db.ref("requests/" + rid).remove();
     };
     const no = document.createElement("button");
-    no.textContent = "Отклонить";
+    no.textContent = "Игнорировать";
     no.onclick = () => db.ref("requests/" + rid).remove();
     td2.append(ok, no);
     tr.append(td1, td2);
@@ -271,13 +282,13 @@ function renderRoles() {
     if (r === "member") {
       const up = document.createElement("button");
       up.textContent = "Повысить";
-      up.onclick = () => db.ref("roles/" + uid).set("coleader");
+      up.onclick = () => db.ref("roles/" + uid).set({ role: "coleader" });
       tdA.append(up);
     }
     if (r === "coleader") {
       const down = document.createElement("button");
       down.textContent = "Понизить";
-      down.onclick = () => db.ref("roles/" + uid).set("member");
+      down.onclick = () => db.ref("roles/" + uid).set({ role: "member" });
       tdA.append(down);
     }
     tr.append(tdN, tdR, tdA);
