@@ -39,7 +39,7 @@ function translateError(e) {
   return map[e.code] || ("Ошибка: " + e.message);
 }
 
-// ==== 3. Вход / регистрация / сброс пароля ====
+// ==== 3. Вход / заявка / сброс пароля ====
 $("loginBtn").addEventListener("click", () => {
   err("");
   auth.signInWithEmailAndPassword($("emailInput").value.trim(), $("passInput").value)
@@ -54,51 +54,71 @@ $("resetPassBtn").addEventListener("click", () => {
     .catch((e) => err(translateError(e)));
 });
 
-$("joinBtn").addEventListener("click", () => {
-  const nick = prompt("Твой ник в игре (заявка в клан):");
-  if (!nick || !nick.trim()) return;
-  db.ref("requests").push({ nick: nick.trim(), ts: Date.now() })
-    .then(() => alert("Заявка отправлена! Лидер её рассмотрит."))
-    .catch((e) => alert("Ошибка: " + e.message));
-});
-
-$("registerBtn").addEventListener("click", async () => {
+// Подать заявку: создаёт аккаунт (или входит в существующий) и пишет заявку лидеру
+$("joinBtn").addEventListener("click", async () => {
   err("");
   const email = $("emailInput").value.trim();
   const pass = $("passInput").value;
   const nick = $("nickInput").value.trim();
 
-  if (nick.length < 3 || nick.length > 20) return err("Ник: от 3 до 20 символов");
+  if (!email) return err("Впиши email");
   if (pass.length < 6) return err("Пароль: минимум 6 символов");
-  if (!email) return err("Впиши email (подойдёт любой уникальный, например nick@drake.gg)");
+  if (nick.length < 3 || nick.length > 20) return err("Ник: от 3 до 20 символов");
 
-  // Аккаунт уже создан, но ник не подтверждён — дозаполняем
+  const lower = nick.toLowerCase();
+
+  // Аккаунт уже создан (заявка отправлена раньше или это бывший участник)
   if (auth.currentUser) {
+    const uid = auth.currentUser.uid;
+    const usersSnap = await db.ref("users/" + uid).get();
+    if (usersSnap.exists()) return err("Ты уже в клане");
+
+    const ok = await db.ref("approved/" + lower).get();
+    if (ok.exists()) {
+      try {
+        await claimNick(uid, nick);
+        location.reload();
+      } catch (e) {
+        err(e.message);
+      }
+      return;
+    }
+
+    const myReq = await db.ref("requests").orderByChild("uid").equalTo(uid).get();
+    if (myReq.exists()) return err("Заявка уже отправлена — жди одобрения лидера");
+
     try {
-      await claimNick(auth.currentUser.uid, nick);
-      err("");
-      alert("Ник подтверждён! Входим...");
-      location.reload();
+      await db.ref("requests").push({ uid, email, nick, ts: Date.now() });
+      err("Заявка отправлена! Жди одобрения лидера ✓");
     } catch (e) {
-      err(e.message || translateError(e));
+      err(translateError(e));
     }
     return;
   }
 
-  const lower = nick.toLowerCase();
-  try {
-    const [busy, banned, ok] = await Promise.all([
-      db.ref("nicks/" + lower).get(),
-      db.ref("removed/" + lower).get(),
-      db.ref("approved/" + lower).get()
-    ]);
-    if (busy.exists()) return err("Такой ник уже занят");
-    if (banned.exists()) return err("Этот ник удалён из клана");
-    if (!ok.exists()) return err("Сначала подай заявку и дождись одобрения лидера");
+  const [busy, banned] = await Promise.all([
+    db.ref("nicks/" + lower).get(),
+    db.ref("removed/" + lower).get()
+  ]);
+  if (busy.exists()) return err("Такой ник уже занят");
+  if (banned.exists()) return err("Этот ник удалён из клана — напиши лидеру лично");
 
-    const cred = await auth.createUserWithEmailAndPassword(email, pass);
-    await db.ref("users/" + cred.user.uid).set({ nick, email });
-    await db.ref("nicks/" + lower).set(cred.user.uid);
+  try {
+    let uid;
+    try {
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      uid = cred.user.uid;
+    } catch (e) {
+      // Аккаунт с таким email уже есть — пробуем войти с этими же паролем
+      if (e.code === "auth/email-already-in-use") {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        uid = cred.user.uid;
+      } else {
+        throw e;
+      }
+    }
+    await db.ref("requests").push({ uid, email, nick, ts: Date.now() });
+    err("Заявка отправлена! Жди одобрения лидера ✓");
   } catch (e) {
     err(translateError(e));
   }
@@ -113,7 +133,7 @@ async function claimNick(uid, nick) {
   ]);
   if (busy.exists() && busy.val() !== uid) throw new Error("Такой ник уже занят");
   if (banned.exists()) throw new Error("Этот ник удалён из клана");
-  if (!ok.exists()) throw new Error("Сначала подай заявку и дождись одобрения");
+  if (!ok.exists()) throw new Error("Твоя заявка ещё не одобрена");
   await db.ref("users/" + uid).set({ nick, email: auth.currentUser.email });
   await db.ref("nicks/" + lower).set(uid);
 }
@@ -128,7 +148,7 @@ auth.onAuthStateChanged(async (user) => {
   if (!snap.exists()) {
     show($("loginForm"));
     $("nickInput").style.display = "";
-    err("Подтверди ник и нажми «Регистрация» ещё раз");
+    err("Заявка на рассмотрении. Впиши ник и нажми «Подать заявку».");
     return;
   }
   myNick = snap.val().nick;
@@ -255,9 +275,15 @@ function renderRequests(snap) {
     const ok = document.createElement("button");
     ok.textContent = "Одобрить";
     ok.onclick = async () => {
+      const lower = r.nick.toLowerCase();
       // Одобрение снимает и старый бан ника
-      await db.ref("removed/" + r.nick.toLowerCase()).remove();
-      await db.ref("approved/" + r.nick.toLowerCase()).set(true);
+      await db.ref("removed/" + lower).remove();
+      await db.ref("approved/" + lower).set(true);
+      // Аккаунт уже создан при подаче заявки — сразу заводим в клан
+      if (r.uid) {
+        await db.ref("users/" + r.uid).set({ nick: r.nick, email: r.email || "" });
+        await db.ref("nicks/" + lower).set(r.uid);
+      }
       await db.ref("requests/" + rid).remove();
     };
     const no = document.createElement("button");
@@ -268,7 +294,6 @@ function renderRequests(snap) {
     tbl.appendChild(tr);
   });
 }
-
 
 function renderRoles() {
   const tbl = $("tblRoles");
