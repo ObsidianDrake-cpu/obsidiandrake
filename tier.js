@@ -6,10 +6,10 @@ const IMAGES = {
   "Wish Dragon": "img/wish-dragon.png",
   "Ten-Tails": "img/ten-tails.png",
   "Cursed Queen": "img/cursed-queen.png",
-  "Five-Tail Horse": "img/five-tail-worze.png",
+  "Five-Tail Horse": "img/five-tail-worse.png",
   "Wheel Guardian": "img/wheel-guardian.png",
   "Two-Tail Cat": "img/two-tail-cat.png",
-  "Eight-Tail Ox": "img/eight-tail-ox.png",
+  "Eight-Tail Ox": "img/eight-ox.png",
   "Nine-Tail Chakra Fox": "img/nine-tail-chakra-fox.png",
   "Monkey King": "img/monkey-king.png",
   "Four-Tail Ape": "img/four-tail-ape.png",
@@ -19,9 +19,10 @@ const IMAGES = {
   "Three-Tail Turtle": "img/three-tail-turtle.png",
   "Sky Cat": "img/sky-cat.png",
   "Boss Toad": "img/boss-toad.png",
-  "Pilot Duck": "img/pilot-duck.png",
+  "Pilot Duck": "img/pilpt-duck.png",
   "Sage Cat": "img/sage-cat.png"
 };
+
 
 
 // === Персонажи ===
