@@ -118,7 +118,7 @@ function render(key) {
 
     const byTier = {};
     TIER_ORDER.forEach(t => byTier[t] = []);
-    sec.list.forEach(item => byTier[item].push(item));
+    sec.list.forEach(item => byTier[item[1]].push(item)); // item[1] — это тир (S/A/B/C/D)
 
     TIER_ORDER.forEach(t => {
       if (!byTier[t].length) return;
@@ -135,6 +135,7 @@ function render(key) {
     });
   });
 }
+
 
 function makeCard(item, key) {
   const [name, tier] = item;
