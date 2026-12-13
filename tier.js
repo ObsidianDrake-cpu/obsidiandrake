@@ -174,7 +174,7 @@ const IMAGES = {
 
   // Персонажи — TANK
   "Thousand Blades Knight": "Img/thousand-blades-knight.png",
-  "Guardian Overseer": "Img/guardian-overseer.png",
+  "Guardian Overseer": "Img/guardian-overseer.png", 
   "Wrath Shield Hero": "Img/wrath-shield-hero.png",
   "Six Paths Warlord": "Img/six-paths-warlord.png",
   "Libra Gold Saint": "Img/libra-gold-saint.png",
