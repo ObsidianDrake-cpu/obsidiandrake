@@ -255,6 +255,8 @@ function renderRequests(snap) {
     const ok = document.createElement("button");
     ok.textContent = "Одобрить";
     ok.onclick = async () => {
+      // Одобрение снимает и старый бан ника
+      await db.ref("removed/" + r.nick.toLowerCase()).remove();
       await db.ref("approved/" + r.nick.toLowerCase()).set(true);
       await db.ref("requests/" + rid).remove();
     };
@@ -266,6 +268,7 @@ function renderRequests(snap) {
     tbl.appendChild(tr);
   });
 }
+
 
 function renderRoles() {
   const tbl = $("tblRoles");
