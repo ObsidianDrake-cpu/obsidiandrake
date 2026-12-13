@@ -3,30 +3,24 @@ const ELEMENT = { F: "Огонь", W: "Вода", N: "Природа", L: "Св�
 
 // === Карта картинок: "Имя из массива" : "путь к файлу" ===
 const IMAGES = {
-  "Wish Dragon": "img/wish-dragon.png",
-  "Ten-Tails": "img/ten-tails.png",
-  "Cursed Queen": "img/cursed-queen.png",
-  "Five-Tail Horse": "img/five-tail-worze.png",
-  "Wheel Guardian": "img/wheel-guardian.png",
-  "Two-Tail Cat": "img/two-tail-cat.png",
-  "Eight-Tail Ox": "img/eight-tail-ox.png",
-  "Nine-Tail Chakra Fox": "img/nine-tail-chakra-fox.png",
-  "Monkey King": "img/monkey-king.png",
-  "Four-Tail Ape": "img/four-tail-ape.png",
-  "Seven-Tail Beetle": "img/seven-tail-beetle.png",
-  "Six-Tail Slug": "img/six-tail-slug.png",
-  "One-Tail Tanuki": "img/one-tail-tanuki.png",
-  "Three-Tail Turtle": "img/three-tail-turtle.png",
-  "Sky Cat": "img/sky-cat.png",
-  "Boss Toad": "img/boss-toad.png",
-  "Pilot Duck": "img/pilot-duck.png",
-  "Sage Cat": "img/sage-cat.png"
-};
-
-
-
-  // Персонажи и предметы добавляешь сюда по мере загрузки:
-  // "Soul King": "img/soul-king.png",
+  "Wish Dragon": "img/Wish Dragon.png",
+  "Ten-Tails": "img/Ten-Tails.png",
+  "Cursed Queen": "img/Cursed Queen.png",
+  "Five-Tail Horse": "img/Five-Tail Worze.png",
+  "Wheel Guardian": "img/Wheel Guardian.png",
+  "Two-Tail Cat": "img/Two-Tail Cat.png",
+  "Eight-Tail Ox": "img/Eight-Tail Ox.png",
+  "Nine-Tail Chakra Fox": "img/Nine-Tail Chakra Fox.png",
+  "Monkey King": "img/Monkey King.png",
+  "Four-Tail Ape": "img/Four-Tail Ape.png",
+  "Seven-Tail Beetle": "img/Seven-Tail Beetle.png",
+  "Six-Tail Slug": "img/Six-Tail Slug.png",
+  "One-Tail Tanuki": "img/One-Tail Tanuki.png",
+  "Three-Tail Turtle": "img/Three-Tail Turtle.png",
+  "Sky Cat": "img/Sky Cat.png",
+  "Boss Toad": "img/Boss Toad.png",
+  "Pilot Duck": "img/Pilot Duck.png",
+  "Sage Cat": "img/Sage Cat.png"
 };
 
 // === Персонажи ===
