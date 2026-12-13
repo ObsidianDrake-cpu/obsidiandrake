@@ -37,7 +37,7 @@ const IMAGES = {
   "Staff of Seven Jewels": "Img/staff-of-seven-jewels.png",
   "Slime Lord's Katana": "Img/slime-lords-katana.png",
   "Skeleton Knight Gauntlet": "Img/skeleton-knight-qauntlet.png",
-  "Event Horizon": "Img/event-horizon.png",
+  "Event Horizon": "Img/event-worizon.png",
   "Devilbreaker": "Img/devilbreaker.png",
   "Lanza del Relampago": "Img/lanza-del-relampago.png",
   "Dragon Knuckle": "Img/dragon-knuckle.png",
