@@ -98,7 +98,7 @@ const IMAGES = {
   "Ulquiorra's Horn": "Img/ulquiorras-horn.png",
   "Thousand Hands Mantle": "Img/thousand-hands-mantle.png",
   "Hero's Mask": "Img/heros-mask.png",
-  "Osmos Shroud": "Img/cosmos-shroud.png",
+  "Cosmos Shroud": "Img/cosmos-shroud.png",
   "Shukoku Sand Mantle": "Img/shukoku-sand-mantle.png",
   "Twin Soul Pendant": "Img/twin-soul-pendant.png",
   "Flame Lord's Helm": "Img/flame-lords-helm.png",
