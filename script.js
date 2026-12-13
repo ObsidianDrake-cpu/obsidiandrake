@@ -349,6 +349,7 @@ function renderUsers() {
         await db.ref("nicks/" + lower).remove();
         await db.ref("roles/" + uid).remove();
         await db.ref("status/" + uid).remove();
+        await db.ref("approved/" + lower).remove(); // аннулируем одобрение
         await db.ref("removed/" + lower).set(true);
       };
       td2.append(del);
@@ -357,3 +358,4 @@ function renderUsers() {
     tbl.appendChild(tr);
   });
 }
+
