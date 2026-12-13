@@ -21,6 +21,8 @@ const IMAGES = {
   "Boss Toad": "img/Boss Toad.png",
   "Pilot Duck": "img/Pilot Duck.png",
   "Sage Cat": "img/Sage Cat.png"
+};
+
 
   // Персонажи и предметы добавляешь сюда по мере загрузки:
   // "Soul King": "img/soul-king.png",
