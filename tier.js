@@ -43,7 +43,7 @@ const IMAGES = {
   "Dragon Knuckle": "Img/dragon-knuckle.png",
   "Behelit Sword": "Img/behelit-sword.png",
   "Reversal Blade": "Img/reversal-blade.png",
-  "Sun Palm Gauntlet": "Img/sun-palm-gauntlet.png",
+  "Sun Palm Gauntlet": "Img/sun-palm-qauntlet.png",
   "Hand of God Charm": "Img/hand-of-god-charm.png",
   "Adolla Insect Core": "Img/adolla-insect-core.png",
   "Hellmouth Revolver": "Img/hellmouth-revolver.png",
