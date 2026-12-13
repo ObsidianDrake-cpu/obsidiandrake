@@ -6,11 +6,11 @@ const IMAGES = {
   "Wish Dragon": "img/Wish Dragon.png",
   "Ten-Tails": "img/Ten-Tails.png",
   "Cursed Queen": "img/Cursed Queen.png",
-  "Five-Tail Worze": "img/Five-Tail Worze.png",   // не «Horse», а как в имени файла
+  "Five-Tail Horse": "img/Five-Tail Worze.png",
   "Wheel Guardian": "img/Wheel Guardian.png",
   "Two-Tail Cat": "img/Two-Tail Cat.png",
   "Eight-Tail Ox": "img/Eight-Tail Ox.png",
-  "Nine-Tail Chakra Fox": "img/Nine-Tail Chakra Fox.png", // без «x» на конце
+  "Nine-Tail Chakra Fox": "img/Nine-Tail Chakra Fox.png",
   "Monkey King": "img/Monkey King.png",
   "Four-Tail Ape": "img/Four-Tail Ape.png",
   "Seven-Tail Beetle": "img/Seven-Tail Beetle.png",
@@ -21,8 +21,6 @@ const IMAGES = {
   "Boss Toad": "img/Boss Toad.png",
   "Pilot Duck": "img/Pilot Duck.png",
   "Sage Cat": "img/Sage Cat.png"
-};
-
 
   // Персонажи и предметы добавляешь сюда по мере загрузки:
   // "Soul King": "img/soul-king.png",
