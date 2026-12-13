@@ -4,715 +4,89 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Obsidian Drake — Клановый портал</title>
-  <style>
-    :root {
-      --bg-dark: #0b081a;
-      --bg-panel: #14101f;
-      --accent: #ffa419;
-      --text-main: #e8e0f0;
-      --text-muted: #9d8fb5;
-      --border: rgba(255, 255, 255, 0.1);
-      --tier-s: #ff7a7a;
-      --tier-a: #ffb84d;
-      --tier-b: #ffe066;
-      --tier-c: #7ae88a;
-      --tier-d: #7ab8ff;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    body {
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* --- Header --- */
-    header {
-      background-color: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 15px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .logo {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    nav { display: flex; gap: 10px; }
-    
-    .btn {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .btn:hover { transform: translateY(-2px); }
-    
-    .btnPrimary {
-      background-color: var(--accent);
-      color: #14101f;
-    }
-
-    .btnGhost {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-    }
-
-    .btnGhost:hover { border-color: var(--accent); }
-
-    /* --- Main Content --- */
-    main {
-      flex: 1;
-      padding: 40px 20px;
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-    }
-
-    /* --- Login Section (Default View) --- */
-    .login-container {
-      max-width: 400px;
-      margin: 60px auto;
-      text-align: center;
-      background: var(--bg-panel);
-      padding: 40px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .login-title {
-      color: var(--accent);
-      margin-bottom: 20px;
-      font-size: 24px;
-    }
-
-    .login-title span {
-      display: block;
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 5px;
-    }
-
-    input[type="email"], input[type="password"], input[type="text"] {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 15px;
-      background: #0b081a;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: white;
-      outline: none;
-    }
-
-    input:focus { border-color: var(--accent); }
-
-    .action-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 15px;
-    }
-
-    .action-row a {
-      flex: 1;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 12px;
-      text-decoration: none;
-    }
-
-    /* --- Dashboard / Content Area --- */
-    .hidden { display: none !important; }
-
-    .dashboard-content h2 {
-      color: var(--accent);
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    /* --- Tier List Styles (Embedded) --- */
-    .tier-wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
-    .tier-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .tier-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .tier-tabs .btn.active { outline: 2px solid #fff; outline-offset: 2px; }
-    .sec-title { color: var(--accent); letter-spacing: 2px; margin: 26px 0 8px; font-size: 20px; }
-    .sec-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 10px; }
-    .tier-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: stretch; }
-    .tier-badge {
-      width: 64px; flex-shrink: 0; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: bold; font-size: 26px; color: #14101f;
-    }
-    .tb-S { background: var(--tier-s); }
-    .tb-A { background: var(--tier-a); }
-    .tb-B { background: var(--tier-b); }
-    .tb-C { background: var(--tier-c); }
-    .tb-D { background: var(--tier-d); }
-    .tier-cells { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-      border-radius: 8px; padding: 12px; }
-    .card {
-      width: 96px; text-align: center; cursor: pointer;
-      background: #241a40; border: 2px solid #4a3a70; border-radius: 8px;
-      padding: 8px 4px; transition: transform 0.1s, border-color 0.1s;
-    }
-    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .card .ic {
-      width: 56px; height: 56px; margin: 0 auto 6px; border-radius: 6px;
-      background: #14101f; color: var(--text-muted); font-size: 24px; font-weight: bold;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .card .ic img { width: 100%; height: 100%; object-fit: cover; }
-    .card .nm { font-size: 11px; line-height: 1.25; color: #e8e0f0; }
-    .card .tg { margin-top: 4px; }
-    .tag { display: inline-block; font-size: 9px; font-weight: bold; border-radius: 4px;
-      padding: 1px 5px; margin: 1px; color: #14101f; }
-    .tag-BOSS { background: var(--tier-s); }
-    .tag-WAVES { background: var(--tier-d); }
-    .tag-EARLY { background: var(--tier-c); }
-    .r-legendary { border-color: #ffd54a !important; }
-    .r-mythic { border-color: #ff5a7a !important; }
-    .r-limited { border-color: #4dd8c8 !important; }
-    .r-secret { border-color: #c8b8ff !important; }
-    .r-divine { border-image: linear-gradient(45deg,#ffd54a,#ff5a7a,#4dd8c8) 1; border-color: #ffd54a !important; }
-    .el-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%;
-      font-size: 9px; line-height: 14px; color: #14101f; font-weight: bold; }
-    .el-F { background: #ff6b4a; } .el-W { background: #4aa8ff; } .el-N { background: #7ae88a; }
-    .el-L { background: #ffe066; } .el-D { background: #b388ff; }
-    
-    /* --- Modal --- */
-    .modal-bg { position: fixed; inset: 0; background: rgba(10,6,20,0.95);
-      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
-    .modal { width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
-      background: #221840; border: 1px solid rgba(255,164,25,0.4); border-radius: 12px; padding: 20px; }
-    .modal h3 { color: var(--accent); letter-spacing: 1px; margin-bottom: 10px; }
-    .modal .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .pill { font-size: 12px; border: 1px solid #4a3a70; border-radius: 20px; padding: 3px 10px; color: #d8d0e8; }
-    .modal .info { color: #c8c0d8; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
-    .modal .note { color: var(--text-muted); font-size: 12px; margin-top: 10px; }
-    .modal .ic-big { width: 90px; height: 90px; border-radius: 10px; background: #14101f;
-      color: var(--text-muted); font-size: 36px; font-weight: bold; display: flex; align-items: center;
-      justify-content: center; overflow: hidden; margin-bottom: 12px; }
-    .modal .ic-big img { width: 100%; height: 100%; object-fit: cover; }
-
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header>
-    <div class="logo">OBSIDIAN DRAKE</div>
-    <nav id="mainNav">
-      <!-- Кнопки будут добавлены JS для авторизованных пользователей -->
-      <button id="hdrAdminBtn" class="btn btnPrimary" style="display:none">Панель лидера</button>
-      <button id="hdrLogoutBtn" class="btn btnGhost" style="display:none">Выйти</button>
-    </nav>
-  </header>
+  <!-- ЭКРАН ВХОДА -->
+  <div id="loginForm" class="page">
+    <h1 class="logo">OBSIDIAN DRAKE</h1>
+    <p class="subtitle">Клановый портал</p>
 
-  <main>
-    <!-- Форма входа -->
-    <div id="loginScreen" class="login-container">
-      <div class="login-title">
-        OBSIDIAN DRAKE<br>
-        <span>Клановый портал</span>
-      </div>
-      <input type="email" id="emailInput" placeholder="Email">
-      <input type="password" id="passInput" placeholder="Пароль">
-      <input type="text" id="nicknameInput" placeholder="Никнейм (для гостей)">
-      
-      <div class="action-row">
-        <button class="btn btnPrimary" onclick="handleLogin()">Войти</button>
-        <button class="btn btnGhost" onclick="handleGuest()">Как гость</button>
-      </div>
-      <a href="#" style="color: var(--text-muted); font-size: 12px; margin-top: 10px; display: block;">Забыли пароль?</a>
+    <input id="emailInput" type="email" placeholder="Email (например, nick@drake.gg)">
+    <input id="passInput" type="password" placeholder="Пароль (минимум 6 символов)">
+    <input id="nickInput" type="text" placeholder="Ник в игре (для заявки)" maxlength="20">
+
+    <div class="authButtons">
+      <button id="loginBtn" class="btn">Войти</button>
+      <button id="joinBtn" class="btn">Подать заявку</button>
     </div>
-
-    <!-- Контент дашборда (скрыт по умолчанию) -->
-    <div id="dashboardScreen" class="hidden dashboard-content">
-      <h2>Панель управления кланом</h2>
-      <p style="color: var(--text-muted);">Здесь будут новости, статистика и инструменты для лидера.</p>
-      
-      <hr style="border: 0; border-top: 1px solid var(--border); margin: 40px 0;">
-
-      <h2>Tier List (Anime Pixel Legends)</h2>
-      <p style="color: var(--text-muted); margin-bottom: 20px;">Официальный рейтинг предметов, персонажей и командных связок.</p>
-
-      <div class="tier-wrap">
-        <div class="tier-head">
-          <h3 style="color: var(--accent);">Навигация по разделам</h3>
-          <a href="index.html" class="btn btnGhost" style="text-decoration:none">← На главную</a>
-        </div>
-        <div class="tier-tabs">
-          <button class="btn active" data-tab="units">Персонажи</button>
-          <button class="btn" data-tab="items">Предметы</button>
-          <button class="btn" data-tab="teams">Team-up</button>
-          <button class="btn" data-tab="pets">Питомцы</button>
-        </div>
-        <div id="tierContent"></div>
-      </div>
+    <div class="authButtons">
+      <button id="resetPassBtn" class="btn btnGhost">Забыл пароль?</button>
     </div>
-  </main>
-
-  <div class="modal-bg" id="modalBg">
-    <div class="modal" id="modalBox"></div>
+    <div id="loginError" class="error"></div>
   </div>
 
-  <script>
-    // === ДАННЫЕ ТИР-ЛИСТА (Выписаны со скриншотов) ===
-    const RARITY = {
-      legendary: "Legendary", mythic: "Mythic",
-      limited: "Limited", secret: "Secret", divine: "Divine"
-    };
-    const ELEMENT = { F: "Огонь", W: "Вода", N: "Природа", L: "Свет", D: "Тьма" };
+  <!-- СТРАНИЦА КЛАНА -->
+  <div id="clanPage" style="display:none">
+    <header>
+      <div class="logo">OBSIDIAN DRAKE</div>
+      <nav>
+        <a href="tier.html" class="btn btnGhost" style="text-decoration:none">Tier List</a>
+        <button id="hdrAdminBtn" class="btn" style="display:none">Панель лидера</button>
+        <button id="hdrLogoutBtn" class="btn btnGhost">Выйти</button>
+      </nav>
+    </header>
 
-    // Персонажи
-    const UNITS = [
-      { sec: "DPS", sub: "Урон", list: [
-        ["Soul King","S","divine","L","", ""],
-        ["Number One Hero","S","secret","L","", ""],
-        ["Final Moon Fang","S","secret","D","", ""],
-        ["Crimson Lioness","A","mythic","F","", ""],
-        ["Spirit Saint","A","legendary","N","WAVES", ""],
-        ["All-Creation Devil","B","mythic","F","WAVES", ""],
-        ["Conqueror of Flames","B","mythic","F","WAVES", ""],
-        ["Absolute Despair","B","secret","L","WAVES", ""],
-        ["The One","B","legendary","F","", ""],
-        ["Demon Lord of the Tempest","C","mythic","W","", ""],
-        ["Twin Wolf Lord","C","mythic","D","WAVES", ""],
-        ["Knight of the Severed Universe","C","mythic","L","", ""],
-        ["Beast of Darkness","C","mythic","D","WAVES", ""],
-        ["King of Curses","C","mythic","D","BOSS", ""],
-        ["Cosmic Fear Monster","C","legendary","L","", ""],
-        ["Overlord of Death","C","mythic","D","WAVES", ""],
-        ["Devil Union","C","mythic","D","BOSS", ""],
-        ["Inferno Colonel","D","legendary","F","WAVES", ""],
-        ["Child of Thorns","D","mythic","N","WAVES", ""],
-        ["Archmage of Ruin","D","legendary","F","WAVES", ""],
-        ["Demon Emperor","D","mythic","F","WAVES", ""],
-        ["Gilded Tyrant","D","legendary","D","", ""],
-        ["Radiant Admiral","D","legendary","L","", ""],
-        ["Shadow Monarch","D","mythic","D","BOSS", ""],
-        ["Nine-Tails Sage","D","legendary","N","", ""],
-        ["Serious Hero","D","legendary","L","", ""],
-        ["Limitless Sorcerer","D","legendary","L","WAVES", ""],
-        ["Bloody Valkyrie","D","mythic","D","", ""],
-        ["Winged Gunslinger","D","legendary","L","WAVES", ""],
-        ["Golden Warrior","D","legendary","L","WAVES", ""],
-        ["Eternal Eye Avenger","D","legendary","F","BOSS", ""],
-        ["Haki Emperor","D","legendary","L","BOSS", ""],
-        ["Sun God Pirate","D","legendary","L","BOSS", ""]
-      ]},
-      { sec: "TANK", sub: "Передняя линия", list: [
-        ["Thousand Blades Knight","S","mythic","L","", ""],
-        ["Guardian Overseer","S","mythic","D","", ""],
-        ["Wrath Shield Hero","A","legendary","D","BOSS", ""],
-        ["Six Paths Warlord","B","legendary","D","", ""],
-        ["Libra Gold Saint","B","mythic","W","", ""]
-      ]},
-      { sec: "SUPPORT", sub: "Хилы, баффы и щиты", list: [
-        ["Chief of the Kingdom of Science","S","legendary","N","", ""],
-        ["Wing of Darkness","A","legendary","D","", ""],
-        ["Requiem Gangstar","A","legendary","N","BOSS", ""],
-        ["Goddess of Light","A","legendary","L","BOSS", ""],
-        ["Dragon's Curse","A","legendary","N","BOSS", ""],
-        ["Rejection Princess","A","legendary","L","BOSS", ""],
-        ["Goddess of the Sacred Flood","B","mythic","W","", ""],
-        ["Bankai Captain","B","legendary","W","BOSS", ""]
-      ]}
-    ];
+    <div class="layout">
+      <!-- Список участников -->
+      <div id="membersPanel">
+        <h3>Участники <span id="membersCount"></span></h3>
+        <ul id="membersList"></ul>
+      </div>
 
-    // Предметы
-    const ITEMS = [
-      { sec: "DPS", sub: "Урон", list: [
-        ["Hellfire Fang","S","mythic","", ""],
-        ["Mad Clown Scythe","S","secret","", ""],
-        ["Fused Devil Scythe","S","divine","", ""],
-        ["Judgment Flail","S","secret","", ""],
-        ["Gun Devil's Maw","S","secret","", ""],
-        ["Blazing Bat","S","mythic","", ""],
-        ["Beast's End Scythe","S","secret","", ""],
-        ["Thousand-Hand Fan","S","legendary","", ""],
-        ["Three-Section Staff","S","mythic","", ""],
-        ["Lance of the First","S","mythic","", ""],
-        ["Staff of Seven Jewels","A","legendary","", ""],
-        ["Slime Lord's Katana","A","mythic","WAVES", ""],
-        ["Skeleton Knight Gauntlet","A","limited","", ""],
-        ["Event Horizon","A","secret","", ""],
-        ["Devilbreaker","A","mythic","WAVES", ""],
-        ["Lanza del Relampago","B","limited","", ""],
-        ["Dragon Knuckle","B","mythic","", ""],
-        ["Behelit Sword","B","mythic","", ""],
-        ["Reversal Blade","B","legendary","", ""],
-        ["Sun Palm Gauntlet","B","legendary","", ""],
-        ["Hand of God Charm","B","limited","WAVES", ""],
-        ["Adolla Insect Core","B","limited","", ""],
-        ["Hellmouth Revolver","B","mythic","", ""],
-        ["Magician's Aces","B","secret","", ""],
-        ["Frostfire Bow","B","limited","", ""],
-        ["Gun Devil Rifle","C","legendary","", ""],
-        ["Kishin Madness Wrap","C","mythic","", ""],
-        ["Crimson Behelit","C","limited","", ""],
-        ["Frostbite Katana","C","legendary","", ""],
-        ["Emperor Nova Core","C","legendary","", ""],
-        ["Thousand Hand Halo","C","legendary","WAVES", ""],
-        ["Ribcage Arm Cannon","C","legendary","", ""],
-        ["Frieza Bio Bracer","C","legendary","BOSS", ""],
-        ["Darkquake King","C","secret","", ""],
-        ["Twin Devil Claws","C","limited","", ""],
-        ["Yoru","C","legendary","", ""],
-        ["Labyrinth Cube","C","mythic","", ""],
-        ["MiFune Sword Bundle","C","legendary","WAVES", ""],
-        ["Pantera Claw Gauntlet","D","legendary","WAVES", ""],
-        ["Glaok Headband","D","mythic","", ""],
-        ["Sealing Cube","D","mythic","", ""],
-        ["Darkness Pact Mantle","D","legendary","", ""],
-        ["Crossbow Armguard","D","legendary","BOSS", ""],
-        ["Kusanagi Sword","D","legendary","BOSS", ""],
-        ["Impact Shard","D","legendary","", ""],
-        ["Idol's Eye","D","legendary","", ""],
-        ["Cloud Walker Sandals","D","legendary","", ""],
-        ["Beast's Brand","D","mythic","", ""],
-        ["Cinder Crone","D","mythic","", ""],
-        ["Frost Ribbon","D","legendary","", ""],
-        ["Stagnation Shackle","D","mythic","", ""],
-        ["Sho Katana","D","legendary","", ""],
-        ["Molten Heart","D","legendary","", ""],
-        ["Hand Demon Bracer","D","legendary","", ""],
-        ["Devil's Pendant","D","mythic","BOSS", ""],
-        ["Commander Greatsword","D","legendary","", ""],
-        ["Admiral Magma Gauntlet","D","legendary","", ""],
-        ["Iron Fist Bonsai","D","legendary","", ""],
-        ["Crimson Core","D","legendary","", ""]
-      ]},
-      { sec: "TANK", sub: "Защита", list: [
-        ["Undying Rose Bulwark","S","mythic","", ""],
-        ["Abyssal Carapace","S","mythic","", ""],
-        ["Dragon Emperor Robe","A","legendary","", ""],
-        ["Core Plate","B","limited","", ""],
-        ["Witch's Hat","B","mythic","", ""],
-        ["Mane of the Beast","B","limited","", ""],
-        ["Void Mantle","B","limited","", ""],
-        ["Rose Shield","B","mythic","", ""],
-        ["Idol's Crown","B","limited","", ""],
-        ["Crown of Thorns","B","limited","", ""],
-        ["Ulquiorra's Horn","B","limited","", ""],
-        ["Thousand Hands Mantle","B","mythic","", ""],
-        ["Hero's Mask","C","mythic","", ""],
-        ["Osmos Shroud","C","mythic","", ""],
-        ["Shukoku Sand Mantle","C","limited","", ""],
-        ["Twin Soul Pendant","C","limited","", ""],
-        ["Flame Lord's Helm","C","mythic","", ""],
-        ["Twin Devil Mantle","C","limited","", ""],
-        ["Jade Lotus","C","legendary","", ""],
-        ["Primordial Elixir","C","legendary","", ""],
-        ["Skeleton Knight Shroud","C","limited","", ""],
-        ["Ribcage Plate","C","mythic","", ""],
-        ["Spirit Globe","C","limited","", ""],
-        ["Smiling Mask","C","legendary","", ""],
-        ["Hundred-Hand Gauntlet","C","mythic","", ""],
-        ["Dragon Emperor Sash","D","legendary","", ""],
-        ["Crown of Despair","D","mythic","", ""],
-        ["Shroud of the Supreme","D","legendary","", ""],
-        ["Gaara Sand Gourd","D","legendary","", ""],
-        ["Abyssal Crown","D","mythic","", ""],
-        ["Charon Counter Gauntlets","D","legendary","", ""],
-        ["Grute Horn Helm","D","legendary","", ""]
-      ]},
-      { sec: "SUPPORT", sub: "Энергия и командные предметы", list: [
-        ["Crown of the Black Eclipse","S","mythic","", ""],
-        ["Eclipse Scepter","S","limited","", ""],
-        ["Gun Devil Heart","A","mythic","", ""],
-        ["Crown of the Void","A","limited","", ""],
-        ["High Shaman Crown","A","mythic","", ""],
-        ["Hunter's Book","B","limited","", ""],
-        ["Kargalgan Staff","B","mythic","", ""],
-        ["Arachne Spider Brooch","B","mythic","", ""],
-        ["Control Chain","C","legendary","", ""],
-        ["Golden Prayer Beads","C","legendary","", ""],
-        ["Ginyu Horn Helmet","C","limited","", ""],
-        ["Frozen Hour","C","legendary","", ""],
-        ["Praying Hands","C","legendary","", ""],
-        ["Offering Hands","C","limited","", ""],
-        ["Tome of the Dead","C","legendary","", ""],
-        ["Tome of Causality","C","legendary","", ""],
-        ["First Seed","D","limited","", ""]
-      ]}
-    ];
-
-    // Team-up
-    const TEAMS = [
-      { sec: "TEAM-UPS", sub: "Поставь всех бойцов пары в отряд, чтобы включить эффект", list: [
-        ["Promise of the Wizard King","S","+35% ATK, +20% CRIT, +30% SP DMG, WEAKENS FOES","", ""],
-        ["The Inherited Mask","S","+35% ATK, +30% CRIT DMG, +25% SP DMG, ARMOR BREAKS FOES","", ""],
-        ["Brothers of the Flame","A","+30% ATK, +20% SPD, +25% SP DMG, SLOWS FOES","", ""],
-        ["Band of the Hawk","A","+30% ATK, +25% SP DMG, ARMOR BREAKS FOES","", ""],
-        ["Supreme Being and Overseer","A","+30% ATK, +30% SP DMG, +20% DEF","", ""],
-        ["The Vessel and the King","B","+30% ATK, +30% CRIT, +40% CRIT DMG, WEAKENS FOES","BOSS", ""],
-        ["Gang-Star and Gunman","B","+50% ATK, +30% CRIT, +20% LIFESTEAL","", ""],
-        ["Explosion Party","B","+45% ATK, +35% SP DMG, +20% DEF","", ""],
-        ["Colonel and Hawk's Eye","B","+30% ATK, +20% CRIT, +40% SP DMG","", ""],
-        ["Magus and Bride","B","+30% ATK, +20% HP","", ""],
-        ["Sniper and Doctor","B","+60% ATK, +50% HP, +20% DODGE","BOSS EARLY", ""],
-        ["Hero and Monster","C","+35% ATK, +30% CRIT DMG, WEAKENS FOES","", ""],
-        ["Guild Mates","C","+60% ATK, +40% SP DMG, +25% ENERGY","BOSS EARLY", ""],
-        ["Earth's Defenders","C","+50% ATK, +25% CRIT, +40% SP DMG","", ""],
-        ["Brothers of the Crimson Eye","C","+45% ATK, +30% CRIT, +35% SP DMG","", ""],
-        ["Floor Guardians","C","+45% ATK, +35% SP DMG, +25% LIFESTEAL","", ""],
-        ["I'll Protect You","C","+45% ATK, +30% HP, +20% SPD","", ""],
-        ["Best Friends","D","+25% ATK, +20% SPD, +40% CRIT, +20% CRIT DMG","", ""],
-        ["Flame and Butterfly","D","+20% ATK, +30% HP, +40% CRIT","", ""],
-        ["Thunder and Beast","D","+20% ATK, +25% SPD, +50% CRIT, +20% CRIT DMG","", ""],
-        ["Disarmaments","D","+25% ATK, +40% SPD, +20% CRIT, +20% ENERGY","", ""],
-        ["Monster Trio","D","+25% ATK, +20% SPD, +30% CRIT DMG","", ""],
-        ["Beast Hosts","D","+20% ATK, +40% HP, +20% DEF","", ""],
-        ["Siblings Bond","D","+20% ATK, +20% HP, +10% LIFESTEAL","", ""]
-      ]}
-    ];
-
-    // Питомцы (Pets)
-    const PETS = [
-      { sec: "PETS", sub: "Каждый питомец дает пассивный бонус всей команде", list: [
-        ["Mish Dragon","S","support","", ""],
-        ["Ten-Tails","S","attack","", ""],
-        ["Cursed Queen","A","attack","", ""],
-        ["Five-Tail Horse","B","support","", ""],
-        ["Wheel Guardian","B","attack","", ""],
-        ["Two-Tail Cat","B","attack","", ""],
-        ["Eight-Tail Ox","B","attack","", ""],
-        ["Nine-Tail Dhakra Fox","B","attack","", ""],
-        ["Monkey King","B","attack","", ""],
-        ["Four-Tail Ape","C","attack","", ""],
-        ["Seven-Tail Beetle","C","support","", ""],
-        ["Six-Tail Slug","C","support","", ""],
-        ["One-Tail Tanuki","C","defense","", ""],
-        ["Three-Tail Turtle","C","defense","", ""],
-        ["Sky Goat","C","support","", ""],
-        ["Boss Toad","D","defense","", ""],
-        ["Pilot Duck","D","attack","", ""],
-        ["Sage Cat","D","support","", ""]
-      ]}
-    ];
-
-    // === ЛОГИКА ПРИЛОЖЕНИЯ ===
-
-    function handleLogin() {
-      const email = document.getElementById('emailInput').value;
-      const pass = document.getElementById('passInput').value;
-      
-      // Имитация проверки (в реальности тут был бы fetch запрос)
-      if (email && pass) {
-        localStorage.setItem('userRole', 'admin');
-        showDashboard();
-      } else {
-        alert('Введите email и пароль');
-      }
-    }
-
-    function handleGuest() {
-      const nick = document.getElementById('nicknameInput').value || 'Гость';
-      localStorage.setItem('userRole', 'guest');
-      localStorage.setItem('userNick', nick);
-      showDashboard();
-    }
-
-    function showDashboard() {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('dashboardScreen').classList.remove('hidden');
-      
-      const role = localStorage.getItem('userRole');
-      const nick = localStorage.getItem('userNick') || 'Гость';
-      
-      if (role === 'admin') {
-        document.getElementById('hdrAdminBtn').style.display = 'inline-block';
-        document.getElementById('hdrLogoutBtn').style.display = 'inline-block';
-        document.querySelector('.dashboard-content h2').textContent = `Панель управления кланом (\${nick})`;
-      } else {
-        document.getElementById('hdrAdminBtn').style.display = 'none';
-        document.getElementById('hdrLogoutBtn').style.display = 'inline-block';
-        document.querySelector('.dashboard-content h2').textContent = `Просмотр портала (\${nick})`;
-      }
-
-      renderTierList('units'); // По умолчанию открываем персонажей
-    }
-
-    function handleLogout() {
-      localStorage.removeItem('userRole');
-      localStorage.removeItem('userNick');
-      location.reload();
-    }
-
-    document.getElementById('hdrLogoutBtn').onclick = handleLogout;
-
-    // === ОТРИСОВКА ТИР-ЛИСТА ===
-
-    const tierContent = document.getElementById('tierContent');
-    const tabs = document.querySelectorAll('.tier-tabs button');
-
-    tabs.forEach(tab => {
-      tab.onclick = () => {
-        const target = tab.getAttribute('data-tab');
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        renderTierList(target);
-      };
-    });
-
-    function renderTierList(type) {
-      tierContent.innerHTML = '';
-      
-      let data = ;
-      if (type === 'units') data = UNITS;
-      else if (type === 'items') data = ITEMS;
-      else if (type === 'teams') data = TEAMS;
-      else if (type === 'pets') data = PETS;
-
-      data.forEach(section => {
-        const secDiv = document.createElement('div');
-        secDiv.className = 'tier-section';
-        secDiv.innerHTML = `
-          <h3 class="sec-title">\${section.sec}</h3>
-          <p class="sec-sub">\${section.sub}</p>
-        `;
-
-        // Группировка по тирам внутри секции
-        const tiers = { S: , A: , B: , C: , D:  };
-        
-        section.list.forEach(item => {
-          const tier = item;
-          if (tiers[tier]) tiers[tier].push(item);
-        });
-
-        Object.keys(tiers).forEach(t => {
-          if (tiers[t].length > 0) {
-            const row = document.createElement('div');
-            row.className = 'tier-row';
-            
-            const badge = document.createElement('div');
-            badge.className = `tier-badge tb-\${t}`;
-            badge.textContent = t;
-            
-            const cells = document.createElement('div');
-            cells.className = 'tier-cells';
-            
-            tiers[t].forEach(item => {
-              const card = createCard(item, type);
-              cells.appendChild(card);
-            });
-            
-            row.appendChild(badge);
-            row.appendChild(cells);
-            secDiv.appendChild(row);
-          }
-        });
-
-        tierContent.appendChild(secDiv);
-      });
-    }
-
-    function createCard(item, type) {
-      const [name, tier, rarity, element, tags, info] = item;
-      const card = document.createElement('div');
-      card.className = 'card';
-      
-      // Определение класса редкости для рамки
-      let rClass = '';
-      if (rarity === 'legendary') rClass = 'r-legendary';
-      if (rarity === 'mythic') rClass = 'r-mythic';
-      if (rarity === 'limited') rClass = 'r-limited';
-      if (rarity === 'secret') rClass = 'r-secret';
-      if (rarity === 'divine') rClass = 'r-divine';
-
-      // Формирование тегов
-      let tagHtml = '';
-      if (tags.includes('BOSS')) tagHtml += '<span class="tag tag-BOSS">BOSS</span>';
-      if (tags.includes('WAVES')) tagHtml += '<span class="tag tag-WAVES">WAVES</span>';
-      if (tags.includes('EARLY')) tagHtml += '<span class="tag tag-EARLY">EARLY</span>';
-
-      // Элемент (для персонажей)
-      let elHtml = '';
-      if (element && type === 'units') {
-        const elName = ELEMENT[element] || element;
-        elHtml = `<span class="el-dot el-${element}" title="${elName}"></span>`;
-      }
-
-      card.innerHTML = `
-        <div class="ic">
-          <!-- Заглушка иконки, так как у нас нет URL картинок в данных -->
-          <span style="font-size: 20px;">?</span>
+      <!-- Чат -->
+      <div id="chatPanel">
+        <div id="chatBox"></div>
+        <div id="chatInputRow">
+          <input id="chatInput" type="text" placeholder="Сообщение..." maxlength="300">
+          <button id="sendBtn" class="btn">Отправить</button>
         </div>
-        <div class="nm">\${name}</div>
-        <div class="tg">
-          ${rClass ? `<span class="pill">${RARITY[rarity]}</span>` : ''}
-          \${elHtml}
-          \${tagHtml}
-        </div>
-      `;
+      </div>
+    </div>
+  </div>
 
-      card.style.borderColor = getComputedStyle(card).borderColor; // Сброс для кастомных цветов рамок
-      card.style.borderImage = rClass.includes('r-divine') ? 'linear-gradient(45deg,#ffd54a,#ff5a7a,#4dd8c8) 1' : 'none';
-      
-      // Обработка клика
-      card.onclick = () => openModal(name, tier, rarity, element, tags, info, type);
+  <!-- ПАНЕЛЬ ЛИДЕРА -->
+  <div id="adminPanel" style="display:none">
+    <div class="adminHead">
+      <h2>Панель лидера</h2>
+      <button id="adminCloseBtn" class="btn btnGhost">✕</button>
+    </div>
 
-      return card;
-    }
+    <div class="adminTabs">
+      <button id="tabRequestsBtn" class="btn">Заявки</button>
+      <button id="tabRolesBtn" class="btn btnGhost">Роли</button>
+      <button id="tabUsersBtn" class="btn btnGhost">Участники</button>
+    </div>
 
-    function openModal(name, tier, rarity, element, tags, info, type) {
-      const modalBg = document.getElementById('modalBg');
-      const modalBox = document.getElementById('modalBox');
-      
-      let elName = '';
-      if (element) elName = ELEMENT[element] || element;
+    <div class="adminSection" id="sectionRequests">
+      <table class="table" id="tblRequests"></table>
+    </div>
 
-      let tagsList = ;
-      if (tags.includes('BOSS')) tagsList.push('BOSS');
-      if (tags.includes('WAVES')) tagsList.push('WAVES');
-      if (tags.includes('EARLY')) tagsList.push('EARLY');
+    <div class="adminSection" id="sectionRoles" style="display:none">
+      <table class="table" id="tblRoles"></table>
+    </div>
 
-      modalBox.innerHTML = `
-        <div class="ic-big">
-          <span style="font-size: 30px;">?</span>
-        </div>
-        <h3>\${name}</h3>
-        <div class="row">
-          <span class="pill">Tier \${tier}</span>
-          <span class="pill">\${RARITY[rarity]}</span>
-          ${elName ? `<span class="pill">${elName}</span>` : ''}
-          ${tagsList.map(t => `<span class="pill">${t}</span>`).join('')}
-        </div>
-        <div class="info">
-          \${info || 'Информация об этом предмете/персонаже еще не добавлена кланом.'}
-        </div>
-        <div class="note">
-          \${type === 'teams' ? 'Бонус команды:' : ''}
-        </div>
-      `;
+    <div class="adminSection" id="sectionUsers" style="display:none">
+      <table class="table" id="tblUsers"></table>
+    </div>
+  </div>
 
-      modalBg.style.display = 'flex';
-    }
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-    document.getElementById('modalBg').onclick = (e) => {
-      if (e.target.id === 'modalBg') e.target.style.display = 'none';
-    };
-
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
