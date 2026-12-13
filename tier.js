@@ -36,7 +36,7 @@ const IMAGES = {
   "Lance of the First": "Img/lance-of-the-first.png",
   "Staff of Seven Jewels": "Img/staff-of-seven-jewels.png",
   "Slime Lord's Katana": "Img/slime-lords-katana.png",
-  "Skeleton Knight Gauntlet": "Img/skeleton-knight-gauntlet.png",
+  "Skeleton Knight Gauntlet": "Img/skeleton-knight-qauntlet.png",
   "Event Horizon": "Img/event-horizon.png",
   "Devilbreaker": "Img/devilbreaker.png",
   "Lanza del Relampago": "Img/lanza-del-relampago.png",
