@@ -108,7 +108,7 @@ const IMAGES = {
   "Skeleton Knight Shroud": "Img/skeleton-knight-shroud.png",
   "Ribcage Plate": "Img/ribcage-plate.png",
   "Spirit Globe": "Img/spirit-globe.png",
-  "Smiling Mask": "Img/smiling-mask.png",
+  "Smiling Mask": "Img/smilling-mask.png",
   "Hundred-Hand Gauntlet": "Img/hundred-hand-gauntlet.png",
   "Dragon Emperor Sash": "Img/dragon-emperor-sash.png",
   "Crown of Despair": "Img/crown-of-despair.png",
