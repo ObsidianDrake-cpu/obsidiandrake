@@ -1,10 +1,31 @@
 const RARITY = { legendary: "Legendary", mythic: "Mythic", limited: "Limited", secret: "Secret", divine: "Divine" };
 const ELEMENT = { F: "Огонь", W: "Вода", N: "Природа", L: "Свет", D: "Тьма" };
-const IMAGES = {
-  "Wish Dragon": "Wish Dragon.png"
-  // дальше добавляешь так же: "Имя из массива": "имя-файла.png"
-};
 
+// === Карта картинок: "Имя из массива" : "путь к файлу" ===
+const IMAGES = {
+  // Питомцы (все загружены в img/)
+  "Wish Dragon": "img/Wish Dragon.png",
+  "Ten-Tails": "img/Ten-Tails.png",
+  "Cursed Queen": "img/Cursed Queen.png",
+  "Five-Tail Horse": "img/Five-Tail Worze.png",
+  "Wheel Guardian": "img/Wheel Guardian.png",
+  "Two-Tail Cat": "img/Two-Tail Cat.png",
+  "Eight-Tail Ox": "img/Eight-Tail Ox.png",
+  "Nine-Tail Chakra Fox": "img/Nine-Tail Chakra Foxx.png",
+  "Monkey King": "img/Monkey King.png",
+  "Four-Tail Ape": "img/Four-Tail Ape.png",
+  "Seven-Tail Beetle": "img/Seven-Tail Beetle.png",
+  "Six-Tail Slug": "img/Six-Tail Slug.png",
+  "One-Tail Tanuki": "img/One-Tail Tanuki.png",
+  "Three-Tail Turtle": "img/Three-Tail Turtle.png",
+  "Sky Cat": "img/Sky Cat.png",
+  "Boss Toad": "img/Boss Toad.png",
+  "Pilot Duck": "img/Pilot Duck.png",
+  "Sage Cat": "img/Sage Cat.png"
+
+  // Персонажи и предметы добавляешь сюда по мере загрузки:
+  // "Soul King": "img/soul-king.png",
+};
 
 // === Персонажи ===
 const UNITS = [
@@ -123,7 +144,7 @@ function render(key) {
 
     const byTier = {};
     TIER_ORDER.forEach(t => byTier[t] = []);
-    sec.list.forEach(item => byTier[item[1]].push(item)); // item[1] — это тир (S/A/B/C/D)
+    sec.list.forEach(item => byTier[item[1]].push(item));
 
     TIER_ORDER.forEach(t => {
       if (!byTier[t].length) return;
@@ -140,7 +161,6 @@ function render(key) {
     });
   });
 }
-
 
 function makeCard(item, key) {
   const [name, tier] = item;
@@ -180,7 +200,6 @@ function makeCard(item, key) {
   return card;
 }
 
-
 function open(name, tier, item, key) {
   let lines = [`Тир: ${tier}`, `Информация: ${item[item.length - 1] || "Пока пусто — заполним из Discord"}`];
   if (key === "units") lines.push(`Редкость: ${RARITY[item[2]]}, Элемент: ${ELEMENT[item[3]] || ""}, Теги: ${item[4] || ""}`);
@@ -188,7 +207,11 @@ function open(name, tier, item, key) {
   if (key === "pets") lines.push(`Тип: ${item[2]}, Теги: ${item[3] || ""}`);
   if (key === "teams") lines.push(`Бонус: ${item[2]}`);
 
-  modalBox.innerHTML = `<h3>${name}</h3><div class="row">${lines.map(l => `<span class="pill">${l}</span>`).join("")}</div><div class="note">Добавляем характеристики из официального Discord.</div>`;
+  const img = IMAGES[name]
+    ? `<img src="${IMAGES[name]}" alt="${name}" style="width:90px;border-radius:10px;margin-bottom:10px" onerror="this.style.display='none'">`
+    : "";
+
+  modalBox.innerHTML = img + `<h3>${name}</h3><div>${lines.map(l => `<span class="pill" style="margin:2px">${l}</span>`).join("")}</div><div class="note">Добавляем характеристики из официального Discord.</div>`;
   modalBg.style.display = "flex";
 }
 
