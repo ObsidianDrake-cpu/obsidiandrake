@@ -30,7 +30,7 @@ const IMAGES = {
   "Judgment Flail": "Img/judgment-flail.png",
   "Gun Devil's Maw": "Img/gun-devils-maw.png",
   "Blazing Bat": "Img/blazing-bat.png",
-  "Beast's End Scythe": "Img/beasts-end-scythe.png",
+  "Beast's End Scythe": "Img/thousand-wand-walo.png",
   "Thousand-Hand Fan": "Img/thousand-hand-fan.png",
   "Three-Section Staff": "Img/three-section-staff.png",
   "Lance of the First": "Img/lance-of-the-first.png",
