@@ -146,29 +146,40 @@ function makeCard(item, key) {
   const [name, tier] = item;
   const card = document.createElement("div");
   card.className = "card";
-  card.textContent = name;
-  card.style.fontSize = "11px";
-  card.style.lineHeight = "1.3";
+
+  const imgHtml = IMAGES[name]
+    ? `<img src="${IMAGES[name]}" alt="${name}" style="width:100%;border-radius:6px;margin-bottom:4px" onerror="this.style.display='none'">`
+    : "";
 
   if (key === "units") {
-    const [, , rarity, element, tags, info] = item;
+    const [, , rarity, element, tags] = item;
     const r = RARITY[rarity] || "";
     const el = ELEMENT[element] || "";
-    card.innerHTML = `<div style="font-size:10px;color:#9d8fb5">${r} ${el} ${tags}</div><div class="card-name">${name}</div>`;
+    card.innerHTML = imgHtml +
+      `<div style="font-size:10px;color:#9d8fb5">${r} ${el} ${tags}</div>` +
+      `<div class="card-name">${name}</div>`;
   } else if (key === "items") {
-    const [, , rarity, tags, info] = item;
+    const [, , rarity, tags] = item;
     const r = RARITY[rarity] || "";
-    card.innerHTML = `<div style="font-size:10px;color:#9d8fb5">${r} ${tags}</div><div class="card-name">${name}</div>`;
+    card.innerHTML = imgHtml +
+      `<div style="font-size:10px;color:#9d8fb5">${r} ${tags}</div>` +
+      `<div class="card-name">${name}</div>`;
   } else if (key === "pets") {
     const [, , type, tags] = item;
-    card.innerHTML = `<div style="font-size:10px;color:#9d8fb5">${type} ${tags}</div><div class="card-name">${name}</div>`;
+    card.innerHTML = imgHtml +
+      `<div style="font-size:10px;color:#9d8fb5">${type} ${tags}</div>` +
+      `<div class="card-name">${name}</div>`;
   } else {
-    card.innerHTML = `<div style="font-size:10px;color:#9d8fb5;text-align:left">${item.slice(-1)}</div><div class="card-name">${name}</div>`;
+    const bonus = item[2] || "";
+    card.innerHTML = imgHtml +
+      `<div style="font-size:10px;color:#9d8fb5;text-align:left">${bonus}</div>` +
+      `<div class="card-name">${name}</div>`;
   }
 
   card.addEventListener("click", () => open(name, tier, item, key));
   return card;
 }
+
 
 function open(name, tier, item, key) {
   let lines = [`Тир: ${tier}`, `Информация: ${item[item.length - 1] || "Пока пусто — заполним из Discord"}`];
