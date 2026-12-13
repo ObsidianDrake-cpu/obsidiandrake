@@ -54,7 +54,6 @@ $("resetPassBtn").addEventListener("click", () => {
     .catch((e) => err(translateError(e)));
 });
 
-// Подать заявку: создаёт аккаунт (или входит в существующий) и пишет заявку лидеру
 $("joinBtn").addEventListener("click", async () => {
   err("");
   const email = $("emailInput").value.trim();
@@ -67,7 +66,7 @@ $("joinBtn").addEventListener("click", async () => {
 
   const lower = nick.toLowerCase();
 
-  // Аккаунт уже создан (заявка отправлена раньше или это бывший участник)
+  // Уже вошёл в аккаунт (заявка раньше отправлялась)
   if (auth.currentUser) {
     const uid = auth.currentUser.uid;
     const usersSnap = await db.ref("users/" + uid).get();
@@ -96,12 +95,9 @@ $("joinBtn").addEventListener("click", async () => {
     return;
   }
 
-  const [busy, banned] = await Promise.all([
-    db.ref("nicks/" + lower).get(),
-    db.ref("removed/" + lower).get()
-  ]);
+  // Ещё не вошёл: проверяем только занятость ника
+  const busy = await db.ref("nicks/" + lower).get();
   if (busy.exists()) return err("Такой ник уже занят");
-  if (banned.exists()) return err("Этот ник удалён из клана — напиши лидеру лично");
 
   try {
     let uid;
@@ -109,7 +105,7 @@ $("joinBtn").addEventListener("click", async () => {
       const cred = await auth.createUserWithEmailAndPassword(email, pass);
       uid = cred.user.uid;
     } catch (e) {
-      // Аккаунт с таким email уже есть — пробуем войти с этими же паролем
+      // Аккаунт с таким email уже есть — входим с этим же паролем
       if (e.code === "auth/email-already-in-use") {
         const cred = await auth.signInWithEmailAndPassword(email, pass);
         uid = cred.user.uid;
@@ -117,6 +113,18 @@ $("joinBtn").addEventListener("click", async () => {
         throw e;
       }
     }
+
+    // После входа: если ник уже одобрен — сразу заводим в клан
+    const ok = await db.ref("approved/" + lower).get();
+    if (ok.exists()) {
+      await claimNick(uid, nick);
+      location.reload();
+      return;
+    }
+
+    const myReq = await db.ref("requests").orderByChild("uid").equalTo(uid).get();
+    if (myReq.exists()) return err("Заявка уже отправлена — жди одобрения лидера");
+
     await db.ref("requests").push({ uid, email, nick, ts: Date.now() });
     err("Заявка отправлена! Жди одобрения лидера ✓");
   } catch (e) {
@@ -124,16 +132,16 @@ $("joinBtn").addEventListener("click", async () => {
   }
 });
 
+// Одобрение ника сильнее бана: если approved есть — removed игнорируем и снимаем
 async function claimNick(uid, nick) {
   const lower = nick.toLowerCase();
-  const [busy, banned, ok] = await Promise.all([
+  const [busy, ok] = await Promise.all([
     db.ref("nicks/" + lower).get(),
-    db.ref("removed/" + lower).get(),
     db.ref("approved/" + lower).get()
   ]);
   if (busy.exists() && busy.val() !== uid) throw new Error("Такой ник уже занят");
-  if (banned.exists()) throw new Error("Этот ник удалён из клана");
   if (!ok.exists()) throw new Error("Твоя заявка ещё не одобрена");
+  await db.ref("removed/" + lower).remove();
   await db.ref("users/" + uid).set({ nick, email: auth.currentUser.email });
   await db.ref("nicks/" + lower).set(uid);
 }
@@ -276,10 +284,9 @@ function renderRequests(snap) {
     ok.textContent = "Одобрить";
     ok.onclick = async () => {
       const lower = r.nick.toLowerCase();
-      // Одобрение снимает и старый бан ника
+      // Одобрение снимает старый бан и сразу заводит в клан
       await db.ref("removed/" + lower).remove();
       await db.ref("approved/" + lower).set(true);
-      // Аккаунт уже создан при подаче заявки — сразу заводим в клан
       if (r.uid) {
         await db.ref("users/" + r.uid).set({ nick: r.nick, email: r.email || "" });
         await db.ref("nicks/" + lower).set(r.uid);
