@@ -105,7 +105,14 @@ button {
     margin-top: 14px;
 }
 
-/* ===== Страница клана ===== */
+/* ===== Страница клана: фиксированная высота ===== */
+#clanPage {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 #clanPage header {
     display: flex;
     justify-content: space-between;
@@ -113,6 +120,7 @@ button {
     padding: 12px 20px;
     background: #221840;
     border-bottom: 2px solid #ffa419;
+    flex-shrink: 0;
 }
 
 #clanPage header .logo {
@@ -142,7 +150,6 @@ button {
     border-radius: 8px;
     padding: 14px;
     overflow-y: auto;
-    max-height: calc(100vh - 100px);
 }
 
 #membersPanel h3 {
@@ -192,12 +199,13 @@ button {
     color: #e8e0f0;
 }
 
-/* Чат */
+/* Чат: прокрутка внутри блока */
 #chatPanel {
     flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
 }
 
 #chatBox {
@@ -215,6 +223,7 @@ button {
     padding: 8px 12px;
     line-height: 1.4;
     word-wrap: break-word;
+    flex-shrink: 0;
 }
 
 .chatMsg b {
@@ -225,6 +234,7 @@ button {
     display: flex;
     gap: 8px;
     padding-top: 8px;
+    flex-shrink: 0;
 }
 
 #chatInput {
@@ -243,20 +253,30 @@ button {
     border-color: #ffa419;
 }
 
-/* ===== Панель лидера ===== */
+/* ===== Панель лидера: плавающее окно ===== */
 #adminPanel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 32px);
     max-width: 640px;
-    margin: 20px auto;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
     background: #221840;
     border: 1px solid rgba(255, 164, 25, 0.35);
     border-radius: 10px;
     padding: 18px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+    z-index: 100;
 }
 
 .adminHead {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .adminHead h2 {
@@ -270,11 +290,12 @@ button {
     gap: 8px;
     margin: 12px 0;
     flex-wrap: wrap;
+    flex-shrink: 0;
 }
 
 .adminSection {
-    max-height: 340px;
     overflow-y: auto;
+    min-height: 120px;
 }
 
 .table {
