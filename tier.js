@@ -135,7 +135,59 @@ const IMAGES = {
   "Offering Hands": "Img/offering-hands.png",
   "Tome of the Dead": "Img/tome-of-the-dead.png",
   "Tome of Causality": "Img/tome-of-causality.png",
-  "First Seed": "Img/first-seed.png"
+  "First Seed": "Img/first-seed.png",
+
+  // Персонажи — DPS
+  "Soul King": "Img/soul-king.png",
+  "Number One Hero": "Img/number-one-hero.png",
+  "Final Moon Fang": "Img/final-moon-fang.png",
+  "Crimson Lioness": "Img/crimson-lioness.png",
+  "Spirit Saint": "Img/spirit-saint.png",
+  "All-Creation Devil": "Img/all-creation-devil.png",
+  "Conqueror of Flames": "Img/conqueror-of-flames.png",
+  "Absolute Despair": "Img/absolute-despair.png",
+  "The One": "Img/the-one.png",
+  "Demon Lord of the Tempest": "Img/demon-lord-of-the-tempest.png",
+  "Twin Wolf Lord": "Img/twin-wolf-lord.png",
+  "Knight of the Severed Universe": "Img/knight-of-the-severed-universe.png",
+  "Beast of Darkness": "Img/beast-of-darkness.png",
+  "King of Curses": "Img/king-of-curses.png",
+  "Cosmic Fear Monster": "Img/cosmic-fear-monster.png",
+  "Overlord of Death": "Img/overlord-of-death.png",
+  "Devil Union": "Img/devil-union.png",
+  "Inferno Colonel": "Img/inferno-colonel.png",
+  "Child of Thorns": "Img/child-of-thorns.png",
+  "Archmage of Ruin": "Img/archmage-of-ruin.png",
+  "Demon Emperor": "Img/demon-emperor.png",
+  "Gilded Tyrant": "Img/gilded-tyrant.png",
+  "Radiant Admiral": "Img/radiant-admiral.png",
+  "Shadow Monarch": "Img/shadow-monarch.png",
+  "Nine-Tails Sage": "Img/nine-tails-sage.png",
+  "Serious Hero": "Img/serious-hero.png",
+  "Limitless Sorcerer": "Img/limitless-sorcerer.png",
+  "Bloody Valkyrie": "Img/bloody-valkyrie.png",
+  "Winged Gunslinger": "Img/winged-gunslinger.png",
+  "Golden Warrior": "Img/golden-warrior.png",
+  "Eternal Eye Avenger": "Img/eternal-eye-avenger.png",
+  "Haki Emperor": "Img/haki-emperor.png",
+  "Sun God Pirate": "Img/sun-god-pirate.png",
+
+  // Персонажи — TANK
+  "Thousand Blades Knight": "Img/thousand-blades-knight.png",
+  "Guardian Overseer": "Img/guardian-overseer.png",
+  "Wrath Shield Hero": "Img/wrath-shield-hero.png",
+  "Six Paths Warlord": "Img/six-paths-warlord.png",
+  "Libra Gold Saint": "Img/libra-gold-saint.png",
+
+  // Персонажи — SUPPORT
+  "Chief of the Kingdom of Science": "Img/chief-of-the-kingdom-of-science.png",
+  "Wing of Darkness": "Img/wing-of-darkness.png",
+  "Requiem Gangstar": "Img/requiem-gangstar.png",
+  "Goddess of Light": "Img/goddess-of-light.png",
+  "Dragon's Curse": "Img/dragons-curse.png",
+  "Rejection Princess": "Img/rejection-princess.png",
+  "Goddess of the Sacred Flood": "Img/goddess-of-the-sacred-flood.png",
+  "Bankai Captain": "Img/bankai-captain.png"
 };
 
 
