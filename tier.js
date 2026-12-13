@@ -19,7 +19,7 @@ const IMAGES = {
   "Three-Tail Turtle": "img/three-tail-turtle.png",
   "Sky Cat": "img/sky-cat.png",
   "Boss Toad": "img/boss-toad.png",
-  "Pilot Duck": "img/pilpt-duck.png",
+  "Pilot Duck": "img/pilot-duck.png",
   "Sage Cat": "img/sage-cat.png"
 };
 
