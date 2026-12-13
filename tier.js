@@ -1,5 +1,10 @@
 const RARITY = { legendary: "Legendary", mythic: "Mythic", limited: "Limited", secret: "Secret", divine: "Divine" };
 const ELEMENT = { F: "Огонь", W: "Вода", N: "Природа", L: "Свет", D: "Тьма" };
+const IMAGES = {
+  "Wish Dragon": "Wish Dragon.png"
+  // дальше добавляешь так же: "Имя из массива": "имя-файла.png"
+};
+
 
 // === Персонажи ===
 const UNITS = [
