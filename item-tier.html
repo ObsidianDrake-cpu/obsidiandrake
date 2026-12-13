@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anime Pixel Legends — Item Tier List</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; padding:24px; background:#0b0b13; color:#e9e9f2; font-family:'Segoe UI', Arial, sans-serif; }
+    .wrap { max-width:1400px; margin:0 auto; }
+    .brand { color:#9a9ab2; font-size:12px; letter-spacing:3px; }
+    h1 { margin:4px 0 2px; font-size:34px; letter-spacing:4px; }
+    .sub { color:#f5d44c; font-size:14px; margin-bottom:8px; }
+    .nav { margin:10px 0 4px; font-size:14px; }
+    .nav a { color:#7db7ff; text-decoration:none; margin-right:16px; }
+    .badge-note { font-size:12px; color:#c9c9da; margin-top:12px; }
+    .b-BOSS{display:inline-block;background:#e5484d;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-right:6px}
+    .b-WAVES{display:inline-block;background:#3b82f6;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-right:6px}
+    .sec { margin-top:34px; }
+    .sec h2 { font-size:26px; letter-spacing:3px; margin:0 0 4px; }
+    .sec-sub { color:#8f8fa8; font-size:13px; font-weight:400; letter-spacing:0; margin-left:10px; }
+    .tier-row { display:flex; gap:14px; margin-top:14px; }
+    .tier-chip { width:58px; min-height:58px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:24px; color:#141420; flex-shrink:0; }
+    .tier-S{background:#ff7a70}.tier-A{background:#f5a94b}.tier-B{background:#f7d44c}.tier-C{background:#83d98d}.tier-D{background:#6fb3f2}
+    .tier-items { display:flex; flex-wrap:wrap; gap:12px; }
+    .card { width:98px; text-align:center; }
+    .thumb { position:relative; width:86px; height:86px; margin:0 auto; border-radius:14px; background:#191926; border:1px solid #26263a; display:flex; align-items:center; justify-content:center; }
+    .thumb img { max-width:72px; max-height:72px; object-fit:contain; }
+    .badge { position:absolute; top:3px; left:3px; font-size:9px; font-weight:800; padding:1px 5px; border-radius:5px; color:#fff; }
+    .badge-BOSS{background:#e5484d}.badge-WAVES{background:#3b82f6}
+    .card.noimg .thumb { border-style:dashed; }
+    .card.noimg .thumb::after { content:"?"; color:#4a4a60; font-size:26px; font-weight:800; }
+    .name { display:block; margin-top:6px; font-size:11px; line-height:1.25; color:#c9c9da; }
+    @media (max-width:700px){ .tier-row{flex-direction:column} .tier-chip{width:100%; min-height:34px} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">ANIME PIXEL LEGENDS</div>
+    <h1>ITEM TIER LIST</h1>
+    <div class="sub">Legendary, Mythic, Limited and Secret gear</div>
+    <nav class="nav">
+      <a href="index.html">&larr; На главную</a>
+      <a href="tier.html">Питомцы</a>
+    </nav>
+    <div class="badge-note"><span class="b-BOSS">BOSS</span> сильнее против боссов &nbsp; <span class="b-WAVES">WAVES</span> сильнее против волн</div>
+    <main id="tier-root"></main>
+  </div>
+  <script src="item-tier.js"></script>
+</body>
+</html>
